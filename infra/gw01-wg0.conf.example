@@ -1,0 +1,13 @@
+[Interface]
+Address = 10.99.0.1/24
+ListenPort = 51820
+PrivateKey = <Redacted>
+
+# NAT tunnel traffic onto the VPC, so Windows servers see it coming from GW01 and need no extra routes
+PostUp   = iptables -t nat -A POSTROUTING -s 10.99.0.0/24 -o enp8s0 -j MASQUERADE
+PostDown = iptables -t nat -D POSTROUTING -s 10.99.0.0/24 -o enp8s0 -j MASQUERADE
+
+[Peer]
+# my laptop
+PublicKey = <Redacted>
+AllowedIPs = 10.99.0.2/32

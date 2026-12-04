@@ -1,0 +1,9 @@
+[Interface]
+PrivateKey = <Redacted>
+Address = 10.99.0.2/32
+
+[Peer]
+PublicKey = <Redacted>
+AllowedIPs = 10.10.10.0/24, 10.99.0.0/24
+Endpoint = <GW01_PUBLIC_IP>:51820
+PersistentKeepalive = 25

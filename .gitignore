@@ -1,0 +1,12 @@
+# Logs
+*.log
+logs/
+
+# Private notes
+*handoff*
+
+# Secrets: WireGuard keys/configs, env files, Terraform state
+*.key
+wg*.conf
+*.tfstate*
+.env
