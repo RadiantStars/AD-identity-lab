@@ -1,0 +1,30 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="agdlp" name="AGDLP example: Finance">
+    <mxGraphModel dx="1100" dy="560" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="500" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="AGDLP: accounts go in global groups, global groups go in domain local groups, domain local groups get permissions" style="text;html=1;fontStyle=1;fontSize=14;align=left;" vertex="1" parent="1"><mxGeometry x="40" y="20" width="1080" height="30" as="geometry"/></mxCell>
+        <mxCell id="hA" value="A: Account" style="text;html=1;fontStyle=1;align=center;" vertex="1" parent="1"><mxGeometry x="40" y="70" width="180" height="24" as="geometry"/></mxCell>
+        <mxCell id="hG" value="G: Global group (OU Groups\Roles)" style="text;html=1;fontStyle=1;align=center;" vertex="1" parent="1"><mxGeometry x="290" y="70" width="220" height="24" as="geometry"/></mxCell>
+        <mxCell id="hDL" value="DL: Domain Local group (OU Groups\Resources)" style="text;html=1;fontStyle=1;align=center;" vertex="1" parent="1"><mxGeometry x="580" y="70" width="260" height="24" as="geometry"/></mxCell>
+        <mxCell id="hP" value="P: Permission" style="text;html=1;fontStyle=1;align=center;" vertex="1" parent="1"><mxGeometry x="910" y="70" width="200" height="24" as="geometry"/></mxCell>
+        <mxCell id="u1" value="test.finance&#xa;(OU Users\Finance)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="40" y="120" width="180" height="60" as="geometry"/></mxCell>
+        <mxCell id="u2" value="Executive account&#xa;(leadership)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="40" y="260" width="180" height="60" as="geometry"/></mxCell>
+        <mxCell id="g1" value="GG-Dept-Finance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="300" y="120" width="200" height="60" as="geometry"/></mxCell>
+        <mxCell id="g2" value="GG-Role-Executives" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="300" y="260" width="200" height="60" as="geometry"/></mxCell>
+        <mxCell id="d1" value="DL-FS01-Finance-RW" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1"><mxGeometry x="590" y="120" width="240" height="60" as="geometry"/></mxCell>
+        <mxCell id="d2" value="DL-FS01-Finance-RO" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1"><mxGeometry x="590" y="260" width="240" height="60" as="geometry"/></mxCell>
+        <mxCell id="f1" value="\FS01\Finance&#xa;Modify" style="shape=folder;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1"><mxGeometry x="920" y="115" width="180" height="70" as="geometry"/></mxCell>
+        <mxCell id="f2" value="\FS01\Finance&#xa;Read" style="shape=folder;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1"><mxGeometry x="920" y="255" width="180" height="70" as="geometry"/></mxCell>
+        <mxCell id="e1" style="endArrow=classic;html=1;" edge="1" parent="1" source="u1" target="g1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" style="endArrow=classic;html=1;" edge="1" parent="1" source="g1" target="d1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" style="endArrow=classic;html=1;" edge="1" parent="1" source="d1" target="f1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" style="endArrow=classic;html=1;" edge="1" parent="1" source="u2" target="g2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" style="endArrow=classic;html=1;" edge="1" parent="1" source="g2" target="d2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" style="endArrow=classic;html=1;" edge="1" parent="1" source="d2" target="f2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="note" value="Onboarding someone = one group membership (the Global group). Changing what Finance can access = one ACL change (the Domain Local group). Admin and exception groups live in Admin\Groups, out of identity admins' reach." style="text;html=1;whiteSpace=wrap;align=left;fontSize=12;" vertex="1" parent="1"><mxGeometry x="40" y="380" width="1060" height="50" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
