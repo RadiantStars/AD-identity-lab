@@ -7,6 +7,11 @@ param(
 # VPC adapter: Vultr recommends an MTU of 1450 on VPC networks
 Set-NetIPInterface -InterfaceAlias 'VPC' -NlMtuBytes 1450
 
+# Prefer the VPC adapter (lower metric wins), so the server's own name resolves to its VPC address first.
+# Without this, DHCP failover listened on the public IP. Internet traffic still uses Public (only default gateway).
+Set-NetIPInterface -InterfaceAlias 'VPC'    -AddressFamily IPv4 -InterfaceMetric 5
+Set-NetIPInterface -InterfaceAlias 'Public' -AddressFamily IPv4 -InterfaceMetric 50
+
 # Public adapter is for outbound traffic only: never register it in DNS, never serve files on it, no NetBIOS
 Set-DnsClient -InterfaceAlias 'Public' -RegisterThisConnectionsAddress $false
 Disable-NetAdapterBinding -Name 'Public' -ComponentID 'ms_server'
@@ -26,5 +31,19 @@ Get-NetFirewallPortFilter -Protocol TCP | Where-Object LocalPort -eq 3389 |
     Set-NetFirewallRule -RemoteAddress $LabSubnet
 Set-NetFirewallRule -Name 'FPS-ICMP4-ERQ-In' -RemoteAddress $LabSubnet
 Enable-NetFirewallRule -Name 'FPS-ICMP4-ERQ-In'
+
+# Block all new inbound connections on the Public adapter. Block rules override allow rules, so this also
+# covers rules that Windows adds later (promoting a DC opens Kerberos, LDAP and Global Catalog to any source).
+# UDP 68 and 546 stay open so the adapter can renew its address by DHCP.
+$blocks = @(
+    @{ DisplayName = 'ACME - Block inbound TCP on Public'; Protocol = 'TCP' }
+    @{ DisplayName = 'ACME - Block inbound UDP on Public'; Protocol = 'UDP'; LocalPort = '1-67', '69-545', '547-65535' }
+    @{ DisplayName = 'ACME - Block ping on Public';        Protocol = 'ICMPv4'; IcmpType = 8 }
+)
+foreach ($rule in $blocks) {
+    if (-not (Get-NetFirewallRule -DisplayName $rule.DisplayName -ErrorAction SilentlyContinue)) {
+        New-NetFirewallRule @rule -Direction Inbound -InterfaceAlias 'Public' -Action Block | Out-Null
+    }
+}
 
 if ($NewName -and $env:COMPUTERNAME -ne $NewName) { Rename-Computer -NewName $NewName -Restart }
