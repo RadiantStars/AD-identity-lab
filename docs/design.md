@@ -343,6 +343,10 @@ Each significant design choice, the alternatives considered, and the reasoning.
 | D24 | **Enable the AD Recycle Bin at forest creation** | Enable it later | It can't recover objects deleted before it was turned on. Enabling it is irreversible. |
 | D25 | **Block all new inbound traffic on the `Public` adapter** of Windows servers | Scope each allow rule to the VPC | Promotion and new roles add rules open to any source. One set of block rules covers present and future ones. |
 | D26 | **Prefer the VPC adapter** by interface metric on multi-homed servers | Leave automatic metrics | Services that look up the server's own name should get the VPC address first. |
+| D27 | **Admin and exception groups live in `Admin\Groups`**, outside the OUs identity admins can change | Keep every group together under `Groups` | Identity admins can change membership in `Groups\Roles`. If the privileged groups (`GG-Tier1-ServerAdmins` and the like) lived there, a help desk account could add itself to one. Verified: `t2-mpaul` gets "Insufficient access rights" adding itself to `GG-Tier1-ServerAdmins`. |
+| D28 | **Delegate to `GG-Role-HelpDesk` and `GG-Role-IdentityAdmins` on specific OUs only** (`ACME\Users`, `ACME\Disabled\Users`, `ACME\Groups\Roles`), never on `ACME` or the domain root | Delegating higher up for simplicity | Rights inherit downward, so a higher grant reaches the `Admin` OU. Scoped delegation keeps admin accounts out of help desk reach; resetting `t0-mpaul` as `t2-mpaul` is denied. Help desk rights are scripted in `Set-AcmeDelegation.ps1`. Identity admin rights were set with the Delegation of Control wizard: *Create, delete, and manage user accounts* on `ACME\Users` and `ACME\Disabled\Users`, and *Modify the membership of a group* on `ACME\Groups\Roles`. |
+| D29 | **Four separate accounts per admin** (user, `t2-`, `t1-`, `t0-`), with `t0-` in **Protected Users** and marked not delegatable | One admin account for everything | A compromised workstation should never expose a credential that controls servers or the domain. Protected Users blocks NTLM and credential caching, so Tier 0 sign-in uses Kerberos and DCs are reached by name. The built-in `Administrator` stays outside Protected Users as the break-glass account. |
+| D30 | **Build OUs and groups with idempotent scripts** (`Build-AcmeOUs.ps1`, `Build-AcmeGroups.ps1`) | Create them by hand in ADUC | Repeatable and reviewable: a second run changes nothing (22 OUs, 27 groups, 18 nestings), and the whole structure can be rebuilt after teardown. |
 | D{n} | {Add new decisions as the build progresses} | | |
 
 ---
@@ -371,6 +375,8 @@ Each significant design choice, the alternatives considered, and the reasoning.
 | 2026-12-07 | DC02's public IP registered in DNS | Multi-homed DC fix not fully applied to DC02 | Fix applied (4.7); both DNS servers return only the VPC address |
 | 2026-12-07 | DHCP failover `CommunicationInterrupted`; DC02 listening on its public IP | Likely an address saved when the relationship was created, while the public address was preferred | Adapter metrics set (D26), relationship removed and recreated; state `Normal` |
 | 2026-12-07 | `dcdiag` could not read DC02's event logs remotely | Remote Event Log Management firewall rules not enabled | Rules enabled, limited to `10.10.10.0/24` |
+| 2026-12-04 | DC01 RDP (3389) and ping reachable from the internet with `fw-private` attached | The cloud firewall was not being applied to DC01, and Vultr's Windows image allows RDP from anywhere | Windows Firewall RDP and ping scoped to `10.10.10.0/24`; `fw-private` re-applied; external retest passes (4.4) |
+| 2026-12-08 | Identity admins' delegated rights were inherited into the `Admin` OU (seen as `<Inherited from parent>` in `dsacls`) | The Delegation of Control wizard was run on a higher-level container instead of `ACME\Users` | Entries removed with `dsacls <DN> /R`, wizard re-run on the three intended OUs; `dsacls` now shows no `IdentityAdmins` entries on `Admin` or `ACME` (D28) |
 
 ### 8.2 Open items
 
@@ -391,3 +397,4 @@ Each significant design choice, the alternatives considered, and the reasoning.
 | 2026-12-06 | Closed AD ports exposed on DC01. Added `Public` adapter block rules (4.3, 4.6, D25), test results and open items |
 | 2026-12-07 | Phase 3 build. Added DC02, replication, site and DHCP failover (4.8), adapter metrics (D26), test results and findings |
 | 2026-12-07 | Review after Phase 3: DC02 evidence and screenshots, exposure results, conventions, spend and snapshot warning |
+| 2026-12-08 | Phase 4 complete. Added decisions D27–D30 (admin group placement, scoped delegation, tiered accounts with Protected Users, scripted OU and group build) and the inherited-delegation finding in 8.1 |
