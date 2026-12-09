@@ -15,8 +15,8 @@
         <mxCell id="g2" value="GG-Role-Executives" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="300" y="260" width="200" height="60" as="geometry"/></mxCell>
         <mxCell id="d1" value="DL-FS01-Finance-RW" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1"><mxGeometry x="590" y="120" width="240" height="60" as="geometry"/></mxCell>
         <mxCell id="d2" value="DL-FS01-Finance-RO" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1"><mxGeometry x="590" y="260" width="240" height="60" as="geometry"/></mxCell>
-        <mxCell id="f1" value="\FS01\Finance&#xa;Modify" style="shape=folder;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1"><mxGeometry x="920" y="115" width="180" height="70" as="geometry"/></mxCell>
-        <mxCell id="f2" value="\FS01\Finance&#xa;Read" style="shape=folder;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1"><mxGeometry x="920" y="255" width="180" height="70" as="geometry"/></mxCell>
+        <mxCell id="f1" value="&#92;&#92;FS01&#92;Finance&#xa;Modify" style="shape=folder;whiteSpace=wrap;html=1;spacingTop=14;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1"><mxGeometry x="920" y="115" width="180" height="70" as="geometry"/></mxCell>
+        <mxCell id="f2" value="&#92;&#92;FS01&#92;Finance&#xa;Read" style="shape=folder;whiteSpace=wrap;html=1;spacingTop=14;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1"><mxGeometry x="920" y="255" width="180" height="70" as="geometry"/></mxCell>
         <mxCell id="e1" style="endArrow=classic;html=1;" edge="1" parent="1" source="u1" target="g1"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="e2" style="endArrow=classic;html=1;" edge="1" parent="1" source="g1" target="d1"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="e3" style="endArrow=classic;html=1;" edge="1" parent="1" source="d1" target="f1"><mxGeometry relative="1" as="geometry"/></mxCell>
