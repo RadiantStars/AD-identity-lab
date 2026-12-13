@@ -4,8 +4,8 @@
 |---|---|
 | **Author** | Kai Adams |
 | **Created** | 2026-12-03 |
-| **Last updated** | 2026-12-07 |
-| **Status** | Phase 3 complete: two domain controllers with replication and DHCP failover. Next: Phase 4, OU design and delegation. |
+| **Last updated** | 2026-12-13 |
+| **Status** | Phase 6 complete: Group Policy baseline and hardening (password policy, Windows LAPS, tiered sign-in restrictions, drive maps, data-leak controls, security baseline). PingCastle score improved from 40 to 30. |
 
 ## 1. Purpose
 
@@ -25,13 +25,19 @@ Editable source: [`diagrams/phase00-architecture-diagram.drawio`](diagrams/phase
 
 **Access path:** Admin laptop → WireGuard tunnel → GW01 → NAT onto the VPC → internal servers. GW01 masquerades tunnel traffic onto the VPC, so the Windows servers see it coming from GW01's VPC address and need no extra routes.
 
-### 2.2 Current state (end of Phase 1)
+### 2.2 Current state (end of Phase 5)
 
-![Network at the end of Phase 1](screenshots/phase01-network-diagram.png)
+![Network at the end of Phase 5](screenshots/phase05-network-diagram.png)
 
-Editable source: [`diagrams/phase01-network-diagram.drawio`](diagrams/phase01-network-diagram.drawio).
+Editable source: [`diagrams/phase05-network-diagram.drawio`](diagrams/phase05-network-diagram.drawio).
 
-**Changes since this diagram (end of Phase 3):** DC01 is now a domain controller running DNS and DHCP (4.7), and DC02 has been added at `10.10.10.11` as a second domain controller with DHCP failover (4.8). DC02 is reached over the same VPN path as DC01. The diagram has not yet been redrawn.
+**Changes since Phase 1:**
+- **DC01** is now a domain controller running DNS and DHCP (4.7).
+- **DC02** has been added at `10.10.10.11` as a second domain controller with DHCP failover (4.8).
+- **FS01** has been added at `10.10.10.20` with a Block Storage data volume (4.9).
+- **CL01 and CL02** take their addresses from the lab's DHCP scope (4.9).
+
+All new hosts are reached over the same VPN path as DC01. The end-of-Phase-1 diagram is kept for comparison: [`diagrams/phase01-network-diagram.drawio`](diagrams/phase01-network-diagram.drawio) ([PNG](screenshots/phase01-network-diagram.png)).
 
 ---
 
@@ -42,12 +48,12 @@ Editable source: [`diagrams/phase01-network-diagram.drawio`](diagrams/phase01-ne
 | GW01 | WireGuard VPN gateway | Ubuntu 24.04 LTS | 1 / 1 GB | 10.10.10.3 (Vultr-assigned) | Phases 1–13 | **Running** since 2026-12-03 |
 | DC01 | DC, Global Catalog, DNS, DHCP, all FSMO roles, NTP source | Windows Server 2025 Standard | 2 / 4 GB | 10.10.10.10 (static) | Phases 1–13 | **Running** since 2026-12-04; promoted to domain controller 2026-12-06 |
 | DC02 | DC, Global Catalog, DNS, DHCP failover | Windows Server 2025 Core | 1 / 2 GB | 10.10.10.11 (static) | Phases 3–13 | **Running** since 2026-12-06; promoted to domain controller 2026-12-07 |
-| FS01 | File server, FSRM, scheduled reports | Windows Server 2025 Standard | 1 / 2 GB + Block Storage | 10.10.10.20 (static) | Phases 5–13 | Planned |
-| CL01 | Standard user workstation | Windows Server 2025 Standard | 1 / 2 GB | DHCP (.100–.200) | Phases 5–13 | Planned |
-| CL02 | IT / help desk workstation + RSAT | Windows Server 2025 Standard | 1 / 2 GB | DHCP (.100–.200) | Phases 5–13 | Planned |
+| FS01 | File server, FSRM, scheduled reports | Windows Server 2025 Standard | 1 / 2 GB + 40 GB Block Storage | 10.10.10.20 (static) | Phases 5–13 | **Running** since 2026-12-09; joined to the domain, in `Computers\Servers` |
+| CL01 | Standard user workstation | Windows Server 2025 Standard | 1 / 2 GB | DHCP (.100–.200) | Phases 5–13 | **Running** since 2026-12-10; joined to the domain, in `Computers\Workstations` |
+| CL02 | IT / help desk workstation + RSAT | Windows Server 2025 Standard | 1 / 2 GB | DHCP (.100–.200) | Phases 5–13 | **Running** since 2026-12-10; joined to the domain, in `Computers\Workstations` |
 | SIEM01 | Wazuh all-in-one SIEM | Ubuntu 24.04 LTS | 4 / 8 GB | Vultr-assigned | Phases 9–12 | Planned |
 
-All instances use Vultr **Cloud Compute, Shared CPU, Regular Performance** plans in the **Toronto** region, which offers Block Storage. Vultr Automatic Backups are **disabled** on all instances (see D19); recovery relies on manual snapshots at milestones. CL02 is {included / skipped to reduce cost, with its tasks done on CL01}.
+All instances use Vultr **Cloud Compute, Shared CPU, Regular Performance** plans in the **Toronto** region, which offers Block Storage. Vultr Automatic Backups are **disabled** on all instances (see D19); recovery relies on manual snapshots at milestones. CL02 is included as the IT workstation (D13).
 
 ---
 
@@ -74,9 +80,9 @@ Public IPs are **not recorded in this repository**. They are kept in the private
 | GW01 | 10.10.10.3 | *(private)* | 2026-12-03 | |
 | DC01 | 10.10.10.10 | *(private)* | 2026-12-04 | |
 | DC02 | 10.10.10.11 | *(private)* | 2026-12-06 | |
-| FS01 | 10.10.10.20 | *(private)* | | |
-| CL01 | {DHCP lease} | *(private)* | | |
-| CL02 | {DHCP lease} | *(private)* | | |
+| FS01 | 10.10.10.20 | *(private)* | 2026-12-09 | |
+| CL01 | 10.10.10.150 (DHCP lease) | *(private)* | 2026-12-10 | |
+| CL02 | 10.10.10.100 (DHCP lease) | *(private)* | 2026-12-10 | |
 | SIEM01 | {SIEM01_IP} | *(private)* | | |
 
 ### 4.3 Firewall rules
@@ -117,6 +123,7 @@ External tests are run from the administrator's laptop with the **VPN disconnect
 | 2026-12-06 | `Test-NetConnection <DC02 public IP> -Port 3389` (before promotion, first run) | Fail | **Failed the check.** RDP was blocked but DC02 answered ping. See 8.1. |
 | 2026-12-06 | Same test on DC02 after the fix, and the port list before promotion | Fail | ✔ All fail |
 | 2026-12-07 | Same ports on DC02's public IP, after promotion | Fail | ✔ All fail |
+| 2026-12-09 | `Test-NetConnection <FS01 public IP> -Port 3389` | Fail | ✔ TCP and ping fail |
 
 Phase 1 retest:
 
@@ -151,7 +158,7 @@ Every Windows server runs `infra/Initialize-AcmeServer.ps1` after its adapters a
 | `Public` adapter: block new inbound TCP, UDP (except 68, 546) and ping | AD roles add allow rules for any source; these block rules override them (D25) |
 | Rename computer and restart | Consistent hostnames |
 
-Applied to: DC01 (2026-12-04), DC02 (2026-12-06). The `Public` block rules and adapter metrics were added to both afterwards.
+Applied to: DC01 (2026-12-04), DC02 (2026-12-06), FS01 (2026-12-09), CL01 and CL02 (2026-12-10). The `Public` block rules and adapter metrics were added to DC01 and DC02 afterwards; the later servers got them from the start.
 
 ### 4.7 Active Directory, DNS and DHCP (Phase 2)
 
@@ -236,6 +243,151 @@ DC02 is managed without a desktop. Its Server Core menu shows the domain members
 
 ![Established failover connection on DC02 over the VPC](screenshots/phase03-dhcp-failover-connection.png)
 
+### 4.9 File services and workstations (Phase 5)
+
+#### FS01 storage and administration
+
+| Item | Configuration |
+|---|---|
+| Data volume | 40 GB HDD Block Storage volume, attached to FS01, GPT, NTFS, `E:` labelled `Data` (D31) |
+| Share root | `E:\Shares` |
+| OU | `ACME\Computers\Servers` |
+| Domain join account | `t1-mpaul` (Tier 1), D36 |
+| Local Administrators | Domain Admins, `GG-Tier1-ServerAdmins`, and the built-in Administrator. Set by hand for now; a GPO replaces this in Phase 6 |
+| Roles | File Server, File Server Resource Manager (FSRM) |
+
+#### NTFS permissions (AGDLP)
+
+Inheritance is removed on every folder, and SYSTEM and BUILTIN\Administrators have Full Control. Users are never granted access directly: users go in global (`GG-`) groups, global groups are nested in domain local (`DL-`) groups, and only DL groups appear in the permissions.
+
+| Folder | NTFS permissions (in addition to SYSTEM / Administrators: Full Control) |
+|---|---|
+| `Departments` (root) | Authenticated Users: Read & Execute, *this folder only* |
+| `Departments\<Dept>` (Engineering, Finance, HR, IT, Sales) | `DL-FS01-<Dept>-RW`: Modify · `DL-FS01-<Dept>-RO`: Read & Execute |
+| `Public` | `DL-FS01-Public-RW`: Modify |
+| `Home` | `DL-FS01-Home-Manage`: Modify, inherited by every home folder (D33) |
+| `ITLogs` | `DL-FS01-ITLogs-RW`: Modify |
+| `Reports` | `DL-FS01-Reports-RW`: Modify · `DL-FS01-Reports-RO`: Read & Execute |
+
+The Departments root grants Read & Execute without inheritance, so users can open the share but get no rights on any department folder from it.
+
+![icacls output: only SYSTEM, Administrators and DL groups](screenshots/phase05-fs01-ntfs-check.png)
+
+#### Shares
+
+| Share | Path | Access-based enumeration | Hidden |
+|---|---|---|---|
+| `Departments` | `E:\Shares\Departments` | On | No |
+| `Public` | `E:\Shares\Public` | Off | No |
+| `Home$` | `E:\Shares\Home` | On | Yes |
+| `ITLogs$` | `E:\Shares\ITLogs` | Off | Yes |
+| `Reports$` | `E:\Shares\Reports` | Off | Yes |
+
+Every share grants Administrators Full and Authenticated Users Change. NTFS does the real access control (D32). Access-based enumeration (ABE) hides folders a user can't open.
+
+![Shares and ABE settings](screenshots/phase05-fs01-shares-check.png)
+
+#### FSRM
+
+| Path | Setting | Effect |
+|---|---|---|
+| `E:\Shares\Home` | Auto quota, template `2 GB Limit` | Every new home folder gets a 2 GB hard limit |
+| `E:\Shares\Departments` | File screen, template `Block Executable Files` | Executable types (`.exe`, `.bat`, `.ps1` and others) can't be saved |
+
+![FSRM auto quota and file screen](screenshots/phase05-fs01-fsrm-check.png)
+
+#### Workstations
+
+| Item | Configuration |
+|---|---|
+| Addressing | DHCP from the lab scope: CL01 `10.10.10.150`, CL02 `10.10.10.100`. The VPC passes DHCP, so no static fallback was needed |
+| Domain join account | `t2-mpaul` (Tier 2), D36 |
+| OU | `ACME\Computers\Workstations`, automatically through `redircmp` |
+| Remote Desktop | `ACME\Domain Users` added to Remote Desktop Users on both. Set by hand for now; a GPO replaces this in Phase 6 |
+| CL02 admin tools | RSAT AD tools, Group Policy Management, DNS and DHCP consoles (D13) |
+| Session limit | Two simultaneous RDP sessions per workstation without extra licensing (D6) |
+
+Both workstations received leases from the lab's DHCP server:
+
+![DHCP leases for CL01 and CL02](screenshots/phase05-dc01-dhcp-leases.png)
+
+#### Access verification
+
+Signed in to CL01 as `test.finance` (member of `GG-Dept-Finance`):
+
+| Test | Expected | Result |
+|---|---|---|
+| Browse `\\FS01\Departments` | Only Finance visible | ✔ Only Finance visible (ABE) |
+| Open `\\FS01\Departments\HR` | Access denied | ✔ Access denied |
+| Write a `.txt` file to Finance | Allowed | ✔ Allowed |
+| Write a `.bat` file to Finance | Blocked | ✔ Blocked by the file screen |
+
+![ABE showing only Finance, and HR denied](screenshots/phase05-cl01-abe-access-denied.png)
+
+#### Baseline security scan
+
+PingCastle 4.1.2.0 was run on CL02 as the normal user `mpaul`, before any hardening (D35). Score: **40 / 100** (lower is better). The overall score is the highest of the four categories.
+
+| Category | Score |
+|---|---|
+| Stale Objects | 35 |
+| Privileged Accounts | 30 |
+| Trusts | 0 |
+| Anomalies | 40 |
+
+![PingCastle baseline score](screenshots/phase05-pingcastle-baseline.png)
+
+The findings to remediate are listed in 8.2. Later scans are compared against this one: baseline → post-GPO (Phase 6) → seeded and final (Phase 10).
+
+### 4.10 Group Policy baseline (Phase 6)
+
+Full per-GPO detail (links, settings, why, how verified) is in [`gpo-baseline.md`](gpo-baseline.md). The Central Store of Group Policy templates is in SYSVOL, so every admin edits GPOs with the same settings.
+
+| GPO | Linked to | Purpose |
+|---|---|---|
+| Default Domain Policy | Domain root | Password and lockout policy (D37) |
+| `PSO-Privileged` (fine-grained policy) | Domain Admins, `GG-Tier1-ServerAdmins`, `GG-Tier2-WorkstationAdmins` | Stricter admin password rules (D38) |
+| `ACME-C-All-LAPS` | `ACME\Computers` | Windows LAPS (D39) |
+| `ACME-C-Workstations-LAPSDecrypt` / `ACME-C-Servers-LAPSDecrypt` | Workstations / Servers | Per-tier LAPS password decryptor (D40) |
+| `ACME-C-Workstations-AdminAccess` / `ACME-C-Servers-AdminAccess` | Workstations / Servers | Local admins and tier sign-in restrictions (D42) |
+| `ACME-C-Workstations-DataProtection` | Workstations | Block RDP drive and clipboard redirection (D43) |
+| `ACME-U-Users-DriveMaps` | `ACME\Users` | `P:` Public and department `S:` drives (D44) |
+| `ACME-U-Users-USBBlock` | `ACME\Users` | Block removable storage (D43) |
+| `ACME-C-All-SecurityBaseline` | `ACME\Computers` | NLA, LLMNR off, NTLMv2 only, idle lock, banner, firewall (D45) |
+
+#### Windows LAPS
+- Schema extended with `Update-LapsADSchema`, run with Schema Admins membership that was removed straight afterwards (D41).
+- Each machine's `acme-lapsadmin` account gets a 20-character password, rotated every 30 days and stored encrypted in AD.
+- Read access: Workstations to `GG-Tier2-WorkstationAdmins`, Servers to `GG-Tier1-ServerAdmins`. Decryption is limited to the same group by the decryptor GPOs.
+- Verified: Tier 2 reads the CL01 and CL02 passwords, Tier 1 reads FS01's, a normal user gets nothing, and Domain Admins can no longer decrypt either tier's passwords.
+
+![Tier 2 reads workstation LAPS passwords (passwords blurred)](screenshots/phase06-cl02-laps-read-t2.png)
+
+#### Tier sign-in restrictions
+In this lab every sign-in is an RDP sign-in, so *Deny log on through Remote Desktop Services* and *Deny log on locally* are the main tiering control. Workstations deny Tier 0 and Tier 1 groups; servers deny Tier 0 and Tier 2 groups. Network logons across tiers are not denied (a next step).
+
+![t0-mpaul refused on CL01](screenshots/phase06-cl01-t0-logon-denied.png)
+
+#### Data-leak controls and exceptions
+Drive and clipboard redirection are blocked on workstations; CL02 (IT) is exempt through `GG-Exception-ITWorkstations`, which is **denied** *Apply group policy* on that GPO. The group must contain `CL02$` and CL02 must have restarted since it was added.
+
+![CL02 filtered out of DataProtection](screenshots/phase06-cl02-gpresult-filtered.png)
+
+#### Post-GPO security scan
+
+PingCastle 4.1.2.0 again, on CL02 as `mpaul`, after the Phase 6 GPOs: **30 / 100**, down from 40.
+
+| Category | Baseline | After Phase 6 |
+|---|---|---|
+| Stale Objects | 35 | 20 |
+| Privileged Accounts | 30 | 30 |
+| Trusts | 0 | 0 |
+| Anomalies | 40 | 20 |
+
+Fixed: A-LAPS-Not-Installed (15), A-MinPwdLen (10), S-OldNtlm (15), A-NoGPOLLMNR (0). New: A-LAPS-Joined-Computers (5). The remaining findings are in 8.2.
+
+![PingCastle after Phase 6](screenshots/phase06-pingcastle-post-gpo.png)
+
 ---
 
 ## 5. Conventions
@@ -249,7 +401,12 @@ DC02 is managed without a desktop. Its Server Core menu shows the domain members
 | Admin account naming | Tier prefix + name, e.g. `t0-{initials/surname}`, `t1-{initials/surname}`, `t2-{initials/surname}` |
 | Service account naming | `svc-<purpose>`, e.g. `svc-dhcpdns` |
 | GPO names | `ACME-C-<scope>-<purpose>` (computer settings), `ACME-U-<scope>-<purpose>` (user settings) |
+| LAPS-managed local admin | `acme-lapsadmin` on every domain member; the built-in Administrator is left alone (D39) |
+| GPO exception groups | `GG-Exception-<purpose>`, denied *Apply group policy* on the GPO they exempt (D43) |
 | Group prefixes | `GG-` = Global group (a role or set of people) · `DL-` = Domain Local group (a resource permission) |
+| File permission groups | `DL-<server>-<folder>-<RW / RO / Manage>`, e.g. `DL-FS01-Finance-RW` |
+| Hidden shares | Name ends in `$` (`Home$`, `ITLogs$`, `Reports$`) |
+| Computer OUs | Servers in `ACME\Computers\Servers`; workstations in `ACME\Computers\Workstations` (the `redircmp` default) |
 | DNS forwarders | 1.1.1.1, 9.9.9.9 |
 | Time source | DC01 (PDC Emulator) syncs from `time.windows.com` and `pool.ntp.org` |
 | AD site | `VULTR-CANADA` |
@@ -272,7 +429,7 @@ Vultr bills hourly up to a monthly cap. **Stopped instances are still billed.** 
 | DC02 | 1 vCPU / 2 GB | $10 | $16 | $26 |
 | FS01 | 1 vCPU / 2 GB | $10 | $16 | $26 |
 | CL01 | 1 vCPU / 2 GB | $10 | $16 | $26 |
-| CL02 *(optional)* | 1 vCPU / 2 GB | $10 | $16 | $26 |
+| CL02 | 1 vCPU / 2 GB | $10 | $16 | $26 |
 | SIEM01 *(Phases 9–12)* | 4 vCPU / 8 GB | $40 | n/a | $40 |
 | Block Storage + snapshots | small volumes, a few snapshots | | | ~$5–10 |
 | **Core lab** (GW01, DC01, DC02, FS01, CL01, CL02) | | | | **≈ $160 / month** |
@@ -286,10 +443,13 @@ Estimates, verified against the Vultr deploy page before each deployment. **Proj
 |---|---|---|---|---|
 | GW01 | $5.00/mo | Automatic Backups $1.00/mo | $6.00/mo | **$5.00/mo** |
 | DC01 | $20.00/mo | Automatic Backups $4.00/mo + Windows license $32.00/mo | $56.00/mo | **$52.00/mo** |
+| FS01 | $10.00/mo | Windows license $16.00/mo | $26.00/mo | **$26.00/mo** |
+| CL01 + CL02 | $10.00/mo each | Windows license $16.00/mo each | $52.00/mo | **$52.00/mo** |
+| Block Storage (FS01 data) | 40 GB HDD | n/a | $1.00/mo | **$1.00/mo** |
 
-Automatic Backups added about 20% to each instance's price. They were **disabled on 2026-12-04**, which saves $5/month on the current instances and about $20/month across the full lab (D19).
+Automatic Backups added about 20% to each instance's price. They were **disabled on 2026-12-04**, which saves $5/month on the current instances and about $20/month across the full lab (D19). Instances deployed later never had them on.
 
-**Actual spend to date:** $5.92 (2026-12-07, end of Phase 3).
+**Actual spend to date:** $33.06 (2026-12-13, end of Phase 6). That is about $5.30 a day since 2026-12-10, with all six machines running. Machines that are not needed between phases (CL01, CL02) are the easiest saving.
 
 ### 6.2 Budget and credit
 
@@ -307,6 +467,7 @@ Automatic Backups added about 20% to each instance's price. They were **disabled
 4. Delete old snapshots and unattached Block Storage volumes.
 5. Domain controllers are never restored from snapshots taken at different times, to avoid USN rollback.
    The DC01 snapshot from the end of Phase 2 predates DC02, so it must not be restored while DC02 is part of the domain.
+   The end-of-Phase-5 snapshots of DC01, DC02 and FS01 were taken back to back (2026-12-10) and form a consistent set.
 6. Tear down the whole environment at project completion and confirm no further charges the next day.
 
 ---
@@ -329,7 +490,7 @@ Each significant design choice, the alternatives considered, and the reasoning.
 | D10 | Use **1 vCPU for every Windows server except DC01** | 2 vCPU everywhere | The Windows license is billed per vCPU, and these roles run fine on 1 vCPU. DC01 gets 2 vCPU because it holds every core role. |
 | D11 | **Ed25519 SSH key** authentication for Linux hosts | Password authentication; RSA keys | Keys can't be guessed by brute force; Ed25519 keys are short, fast, and current best practice. |
 | D12 | Region: **Toronto (CA)** | Other North American regions | Closest region with Block Storage, for lower Remote Desktop latency. |
-| D13 | {CL02 included / skipped} | {the other option} | {e.g. "Separates standard-user and IT-admin workstations for realistic tiering" or "Saves ~$26/month; CL01 handles IT tasks"} |
+| D13 | **CL02 included** as a separate IT workstation with RSAT | Skip CL02 (saves ~$26/month) and do IT tasks on CL01 | Separates the standard-user workstation from the admin one, as in a real tiered environment. Admin tools are used from CL02 instead of signing in to the domain controllers. |
 | D14 | **Restrict RDP and ping at the Windows Firewall** to `10.10.10.0/24` | Rely on the cloud firewall alone | Phase 1 testing showed DC01 reachable from the internet (see 8.1). The server has to protect itself. Built into `Initialize-AcmeServer.ps1` so every server gets it. |
 | D15 | Keep **ufw enabled** on GW01 and add explicit rules | Disable ufw and rely on `fw-gateway` | Same defense-in-depth reasoning as D14. Vultr's Ubuntu image ships with ufw on (SSH only), so the WireGuard, tunnel and forwarding rules are added explicitly. |
 | D16 | Keep the **self-chosen static IPs** (`.10`, `.11`, `.20`) | Switch to Vultr-assigned VPC IPs | Testing showed the VPC doesn't enforce assigned IPs, so the predictable scheme works. |
@@ -347,6 +508,21 @@ Each significant design choice, the alternatives considered, and the reasoning.
 | D28 | **Delegate to `GG-Role-HelpDesk` and `GG-Role-IdentityAdmins` on specific OUs only** (`ACME\Users`, `ACME\Disabled\Users`, `ACME\Groups\Roles`), never on `ACME` or the domain root | Delegating higher up for simplicity | Rights inherit downward, so a higher grant reaches the `Admin` OU. Scoped delegation keeps admin accounts out of help desk reach; resetting `t0-mpaul` as `t2-mpaul` is denied. Help desk rights are scripted in `Set-AcmeDelegation.ps1`. Identity admin rights were set with the Delegation of Control wizard: *Create, delete, and manage user accounts* on `ACME\Users` and `ACME\Disabled\Users`, and *Modify the membership of a group* on `ACME\Groups\Roles`. |
 | D29 | **Four separate accounts per admin** (user, `t2-`, `t1-`, `t0-`), with `t0-` in **Protected Users** and marked not delegatable | One admin account for everything | A compromised workstation should never expose a credential that controls servers or the domain. Protected Users blocks NTLM and credential caching, so Tier 0 sign-in uses Kerberos and DCs are reached by name. The built-in `Administrator` stays outside Protected Users as the break-glass account. |
 | D30 | **Build OUs and groups with idempotent scripts** (`Build-AcmeOUs.ps1`, `Build-AcmeGroups.ps1`) | Create them by hand in ADUC | Repeatable and reviewable: a second run changes nothing (22 OUs, 27 groups, 18 nestings), and the whole structure can be rebuilt after teardown. |
+| D31 | **Share data on a Block Storage volume**, not the OS disk | Store shares on FS01's `C:` drive | The data can be detached, resized, or moved to another server independently of the instance, and an OS rebuild doesn't touch it. Costs $1/month for 40 GB. |
+| D32 | **Broad share permissions; NTFS controls access**, with ABE on `Departments` and `Home$` | Restrict access at the share level as well | Effective access is the more restrictive of the two, so one set of controls (NTFS, through DL groups) is simpler to manage and audit. ABE hides folders a user can't open, so users see only their own department and home folder. |
+| D33 | **IT (`DL-FS01-Home-Manage`) has inheritable Modify on `Home`** | Create-folder-only rights at the root (stricter) | IT can open a user's home folder directly to help with their files. The stricter option would mean changing permissions before every support case. Accepted trade-off: IT can read every home folder. |
+| D34 | **FSRM 2 GB auto quota on home folders and an executable file screen on `Departments`** | No quotas or screens | One user can't fill the 40 GB volume, and department shares can't be used to store or spread programs. Verified: a `.bat` file is blocked. |
+| D35 | **Run the PingCastle baseline as a normal user, before any hardening** | Run it as a domain admin, or after Phase 6 | A normal user shows what any compromised account can read about AD. Scanning before hardening gives the "before" score that Phases 6 and 10 are measured against. |
+| D36 | **Join each machine with the tier that will manage it**: FS01 with `t1-`, workstations with `t2-` | Join everything with a Tier 0 account | Tier 0 credentials never touch member servers or workstations. |
+| D37 | **Domain password policy: 14 characters, complexity, history 24, maximum age 90 days, lockout after 5 attempts for 15 minutes** (Default Domain Policy) | Maximum age of 365 days, or no expiry per NIST SP 800-63B | 90 days balances regular password changes against user frustration. Length, complexity and lockout make guessing impractical between changes. Fixes PingCastle finding A-MinPwdLen. |
+| D38 | **Fine-grained password policy `PSO-Privileged`** for Domain Admins, `GG-Tier1-ServerAdmins` and `GG-Tier2-WorkstationAdmins`: 20 characters, maximum age 45 days, lockout 30 minutes | Admins on the domain policy; the plan's 180-day maximum age | Admin credentials are the most valuable target, so they get longer passwords and more frequent changes. 180 days would have let admins keep a password longer than normal users (90 days, D37). |
+| D39 | **LAPS manages a custom local account, `acme-lapsadmin`**, not the built-in Administrator | LAPS managing the built-in Administrator (the plan's default note) | The built-in Administrator keeps its Vultr-generated password, so the Vultr web console still works as a break-glass way in. Cost: one extra local admin account on every machine. |
+| D40 | **LAPS password encryption on, with one decryptor GPO per tier** (`GG-Tier2-WorkstationAdmins` for workstations, `GG-Tier1-ServerAdmins` for servers) | Encryption off; or one decryptor group for everything | Without encryption anyone with read permission sees the plaintext password in AD. One GPO can name only one decryptor, so there are two small GPOs. Consequence: Domain Admins can't read workstation or server passwords. Each tier recovers its own machines. A password stored before the decryptor changed stays unreadable until the machine sets a new one (`Reset-LapsPassword`). |
+| D41 | **Schema Admins membership only for the minutes needed to run `Update-LapsADSchema`** | Leave `t0-mpaul` in Schema Admins | The schema is changed once. Removing the membership straight away keeps Schema Admins empty apart from the built-in Administrator. |
+| D42 | **Tier sign-in restrictions use *Deny log on through Remote Desktop Services* and *Deny log on locally*, with Preferences (action Update) for local group membership** | Also deny network logons across tiers; Restricted Groups (replaces membership) | In a cloud lab every sign-in is RDP, so these two are the practical control. Denying network logons breaks admin tooling and was left as a next step. *Update* adds members without removing the local `Administrator` and `acme-lapsadmin` accounts, which are the way back in. |
+| D43 | **Block RDP drive and clipboard redirection on workstations and removable storage for users, each with an exception group** (`GG-Exception-ITWorkstations` containing `CL02$`, `GG-Exception-USBAllowed`) | Block for everyone, with no exceptions | In cloud desktops the RDP session is how data leaves. CL02 is the IT workstation and needs to move files. The exception is *Deny Apply group policy* on the GPO's Delegation tab, with Read kept. A computer exception only works after the computer restarts. |
+| D44 | **Drive maps by Group Policy Preferences with item-level targeting**: `P:` Public for all, one `S:` item per department keyed on `GG-Dept-*` | Logon scripts; one letter per department | Preferences needs no script and updates the map automatically. A single `S:` letter keeps the experience the same for every department. |
+| D45 | **Security baseline on `ACME\Computers`**: NLA, 1-hour disconnected-session limit, LLMNR off, 15-minute idle lock, authorized-use banner, NTLMv2 only, firewall on for all profiles | A looser baseline | Closes the usual poisoning and relay routes (LLMNR, legacy NTLM). Removed the PingCastle finding S-OldNtlm. |
 | D{n} | {Add new decisions as the build progresses} | | |
 
 ---
@@ -377,13 +553,23 @@ Each significant design choice, the alternatives considered, and the reasoning.
 | 2026-12-07 | `dcdiag` could not read DC02's event logs remotely | Remote Event Log Management firewall rules not enabled | Rules enabled, limited to `10.10.10.0/24` |
 | 2026-12-04 | DC01 RDP (3389) and ping reachable from the internet with `fw-private` attached | The cloud firewall was not being applied to DC01, and Vultr's Windows image allows RDP from anywhere | Windows Firewall RDP and ping scoped to `10.10.10.0/24`; `fw-private` re-applied; external retest passes (4.4) |
 | 2026-12-08 | Identity admins' delegated rights were inherited into the `Admin` OU (seen as `<Inherited from parent>` in `dsacls`) | The Delegation of Control wizard was run on a higher-level container instead of `ACME\Users` | Entries removed with `dsacls <DN> /R`, wizard re-run on the three intended OUs; `dsacls` now shows no `IdentityAdmins` entries on `Admin` or `ACME` (D28) |
+| 2026-12-11 | CL01's local Administrator locked out, even at the Vultr console | The domain lockout policy also applies to local accounts on domain members, and *Allow Administrator account lockout* was enabled | Waited out the 15-minute lockout; `acme-lapsadmin` and LAPS are now the managed way in (D39) |
+| 2026-12-11 | LAPS event 10060: no password backed up | GPO backup directory was set to Azure AD, and the managed account was disabled | Set backup directory to Active Directory and enabled the account |
+| 2026-12-11 | Tier 2 got `Unauthorized` reading a workstation LAPS password | Encryption was on with no authorized decryptor, so only Domain Admins could decrypt | Per-tier decryptor GPOs and a password reset (D40) |
+| 2026-12-13 | CL02 still received the DataProtection GPO despite the exception | `GG-Exception-ITWorkstations` was empty, so CL02 was never exempt. The exception had also first been added to `AdminAccess`, and `GG-Exception-USBAllowed` had an extra Allow Write | Added `CL02$` to the group and restarted it; moved the exception to the right GPO; removed the stray Write permission. `gpresult` now shows the GPO filtered out for CL02 |
 
 ### 8.2 Open items
 
 | Item | Due |
 |---|---|
 | Re-run `dcdiag /q` on both DCs and confirm the DFSREvent failure (setup events, 24-hour window) has cleared | After 2026-12-08 |
-
+| Remove the manual Phase 5 local group memberships on FS01, CL01 and CL02 and confirm the GPOs alone provide them | Phase 7 |
+| PingCastle: DC audit policy (A-AuditDC, 10 points) | Phase 9 |
+| PingCastle: new finding A-LAPS-Joined-Computers (5): the computer owners (the tier accounts that joined the machines) can read LAPS passwords. Review the ACLs on the computer objects | Phase 7 |
+| PingCastle baseline findings: admin account not marked sensitive (P-Delegated), Schema Admins not empty (P-SchemaAdmin), service account without AES (S-AesNotEnabled), hardened paths lowered (A-HardenedPaths) | Phase 10 |
+| Non-admin users can join up to 10 computers to the domain (`ms-DS-MachineAccountQuota`, S-ADRegistration) | Phase 10 |
+| GPO checks not yet run: Engineering, HR and Sales drive maps; the laptop-drive and clipboard block on CL01; the USB `Deny_All` registry check; `GG-Exception-USBAllowed` is empty | Phase 7 |
+| Deny network logons across tiers (not done, to keep the lab workable) | Phase 10 |
 ---
 
 ## 9. Change log
@@ -398,3 +584,7 @@ Each significant design choice, the alternatives considered, and the reasoning.
 | 2026-12-07 | Phase 3 build. Added DC02, replication, site and DHCP failover (4.8), adapter metrics (D26), test results and findings |
 | 2026-12-07 | Review after Phase 3: DC02 evidence and screenshots, exposure results, conventions, spend and snapshot warning |
 | 2026-12-08 | Phase 4 complete. Added decisions D27–D30 (admin group placement, scoped delegation, tiered accounts with Protected Users, scripted OU and group build) and the inherited-delegation finding in 8.1 |
+| 2026-12-10 | Phase 5 complete. Added: <br>• FS01, CL01 and CL02 as running, with their IPs and OUs <br>• file services and workstations (4.9): NTFS matrix, shares, FSRM, access tests and PingCastle baseline <br>• FS01 exposure test <br>• naming conventions for file permission groups, hidden shares and computer OUs <br>• actual prices for FS01, the workstations and Block Storage; spend to date <br>• decision D13 filled in; D31–D36 <br>• PingCastle findings and Phase 6 GPO replacements as open items |
+| 2026-12-11 | Redrew the current-state network diagram for the end of Phase 5 (2.2); the Phase 1 diagram is kept for comparison |
+| 2026-12-11 | Phase 6 started: Group Policy Central Store created; domain password and lockout policy set (D37); `PSO-Privileged` for admin groups (D38) |
+| 2026-12-13 | Phase 6 complete. Added: <br>• Group Policy baseline (4.10): LAPS with per-tier decryptors, tier sign-in restrictions, drive maps, data-leak controls with exception groups and the security baseline <br>• post-GPO PingCastle scan: 40 → 30, with the fixed and new findings <br>• decisions D39–D45 <br>• four Phase 6 findings in 8.1 <br>• updated open items, spend $33.06 and two conventions <br>• new file `gpo-baseline.md` |
