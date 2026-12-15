@@ -1,8 +1,8 @@
 # GPO baseline
 
-Group Policy objects for the `corp.acme.internal` lab (Phase 6). Each GPO has one purpose, is linked as low in the OU tree as makes sense, and was tested before being relied on. Edited as `t0-mpaul` in GPMC on DC01. The Group Policy templates come from a Central Store in SYSVOL.
+Group Policy objects for the `corp.acme.internal` lab (Phase 6). Each GPO has one purpose and is linked as low in the OU tree as makes sense. Each section's *Verified* line says what was and was not tested. Edited as `t0-mpaul` in GPMC on DC01. The Group Policy templates come from a Central Store in SYSVOL.
 
-Last updated: 2026-12-13.
+Last updated: 2026-12-14.
 
 ## Summary
 
@@ -57,7 +57,7 @@ Not yet created (later phases): `ACME-C-DC-Hardening` (Phase 10) and `ACME-C-All
 ### ACME-U-Users-DriveMaps
 - **Settings:** `P:` `\\FS01\Public` for everyone. `S:` is one item per department (`Finance`, `Engineering`, `HR`, `IT`, `Sales`) with item-level targeting on the matching `GG-Dept-*` group.
 - **Why:** users get the right drives automatically, and access is still controlled by the NTFS and share permissions from Phase 5.
-- **Verified:** `test.finance` on CL01 gets `P:` and the Finance `S:`. The other four departments were **not** tested.
+- **Verified:** `test.finance` on CL01 gets `P:` and the Finance `S:`, and `mpaul` on CL02 gets `P:` and the IT `S:`. Engineering, HR and Sales were **not** tested.
 
 ### ACME-U-Users-USBBlock
 - **Settings:** *All Removable Storage classes: Deny all access* enabled. The Delegation tab denies *Apply group policy* to `GG-Exception-USBAllowed`.
@@ -79,5 +79,5 @@ Not yet created (later phases): `ACME-C-DC-Hardening` (Phase 10) and `ACME-C-All
 - **Verified:** `gpresult` on CL01 lists the GPO and the sign-in banner appears. The other settings are confirmed in the editor but not individually tested.
 
 ## Evidence and backups
-- Screenshots for every GPO are in the lab journal (Phase 6 entry, 2026-12-11 to 2026-12-13).
+- Key screenshots are in [`screenshots/`](screenshots/). The full set is kept with the lab journal, outside this repository.
 - GPO HTML report and backups: `ACME-GPO-Report.html` and `GPO-Backup` (exported from DC01 with `Get-GPOReport -All` and `Backup-GPO -All`).

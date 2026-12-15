@@ -4,6 +4,8 @@ param(
     [string]   $NewName,
     [string[]] $DnsServers     # e.g. 10.10.10.10,10.10.10.11. Omit on DC01 until it's a DC.
 )
+$ErrorActionPreference = 'Stop'   # never reboot a half-locked-down server
+
 # VPC adapter: Vultr recommends an MTU of 1450 on VPC networks
 Set-NetIPInterface -InterfaceAlias 'VPC' -NlMtuBytes 1450
 
@@ -43,6 +45,8 @@ $blocks = @(
 foreach ($rule in $blocks) {
     if (-not (Get-NetFirewallRule -DisplayName $rule.DisplayName -ErrorAction SilentlyContinue)) {
         New-NetFirewallRule @rule -Direction Inbound -InterfaceAlias 'Public' -Action Block | Out-Null
+    } else {
+        Enable-NetFirewallRule -DisplayName $rule.DisplayName
     }
 }
 
