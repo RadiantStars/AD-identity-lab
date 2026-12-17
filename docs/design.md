@@ -4,7 +4,7 @@
 |---|---|
 | **Author** | Kai Adams |
 | **Created** | 2026-12-03 |
-| **Last updated** | 2026-12-14 |
+| **Last updated** | 2026-12-17 |
 | **Status** | Phase 6 complete: Group Policy baseline and hardening (password policy, Windows LAPS, tiered sign-in restrictions, drive maps, data-leak controls, security baseline). PingCastle score improved from 40 to 30. |
 
 ## 1. Purpose
@@ -558,7 +558,6 @@ The main design choices, what else was considered and why each one won.
 | PingCastle: new finding A-LAPS-Joined-Computers (5): the computer owners (the tier accounts that joined the machines) can read LAPS passwords. Review the ACLs on the computer objects | Phase 7 |
 | PingCastle baseline findings: admin account not marked sensitive (P-Delegated), Schema Admins not empty (P-SchemaAdmin), service account without AES (S-AesNotEnabled), hardened paths lowered (A-HardenedPaths) | Phase 10 |
 | Non-admin users can join up to 10 computers to the domain (`ms-DS-MachineAccountQuota`, S-ADRegistration) | Phase 10 |
-| GPO checks not yet run: Engineering, HR and Sales drive maps; the laptop-drive and clipboard block on CL01; the USB `Deny_All` registry check; `GG-Exception-USBAllowed` is empty | Phase 7 |
 | Deny network logons across tiers (not done, to keep the lab workable) | Phase 10 |
 ---
 
@@ -579,3 +578,4 @@ The main design choices, what else was considered and why each one won.
 | 2026-12-11 | Phase 6 started: Group Policy Central Store created; domain password and lockout policy set (D37); `PSO-Privileged` for admin groups (D38) |
 | 2026-12-13 | Phase 6 complete. Added: <br>• Group Policy baseline (4.10): LAPS with per-tier decryptors, tier sign-in restrictions, drive maps, data-leak controls with exception groups and the security baseline <br>• post-GPO PingCastle scan: 40 → 30, with the fixed and new findings <br>• decisions D39–D45 <br>• four Phase 6 findings in 8.1 <br>• updated open items, spend $33.06 and two conventions <br>• new file `gpo-baseline.md` |
 | 2026-12-14 | Repo audit fixes: corrected the firewall (4.3) and FS01 administrator (4.9) statements; setup script stops on errors and re-enables its block rules; delegation script now includes identity admin rights; wording pass; updated the Remote Desktop row (4.9), merged a duplicate finding in 8.1 and removed unfilled placeholders (including the empty budget table) |
+| 2026-12-17 | Engineering drive map verified. Phase 6 GPO testing closed and removed from open items. Not tested: HR and Sales drive maps (no test accounts), the CL01 clipboard and drive block, the USB `Deny_All` registry check and the USB exception group |

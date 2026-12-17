@@ -2,7 +2,7 @@
 
 Group Policy objects for the `corp.acme.internal` lab (Phase 6). Each GPO has one purpose and is linked as low in the OU tree as makes sense. Each section's *Verified* line says what was and was not tested. Edited as `t0-mpaul` in GPMC on DC01. The Group Policy templates come from a Central Store in SYSVOL.
 
-Last updated: 2026-12-14.
+Last updated: 2026-12-17.
 
 ## Summary
 
@@ -57,7 +57,7 @@ Not yet created (later phases): `ACME-C-DC-Hardening` (Phase 10) and `ACME-C-All
 ### ACME-U-Users-DriveMaps
 - **Settings:** `P:` `\\FS01\Public` for everyone. `S:` is one item per department (`Finance`, `Engineering`, `HR`, `IT`, `Sales`) with item-level targeting on the matching `GG-Dept-*` group.
 - **Why:** users get the right drives automatically, and access is still controlled by the NTFS and share permissions from Phase 5.
-- **Verified:** `test.finance` on CL01 gets `P:` and the Finance `S:`, and `mpaul` on CL02 gets `P:` and the IT `S:`. Engineering, HR and Sales were **not** tested.
+- **Verified:** `test.finance` on CL01 gets `P:` and the Finance `S:`, `test.eng` gets `P:` and the Engineering `S:`, and `mpaul` on CL02 gets `P:` and the IT `S:`. HR and Sales were **not** tested (no test accounts).
 
 ### ACME-U-Users-USBBlock
 - **Settings:** *All Removable Storage classes: Deny all access* enabled. The Delegation tab denies *Apply group policy* to `GG-Exception-USBAllowed`.
