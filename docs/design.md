@@ -283,7 +283,7 @@ The Departments root grants Read & Execute without inheritance, so users can ope
 | `ITLogs$` | `E:\Shares\ITLogs` | Off | Yes |
 | `Reports$` | `E:\Shares\Reports` | Off | Yes |
 
-Every share grants Administrators Full and Authenticated Users Change. NTFS decides who can open what (D32). Access-based enumeration (ABE) hides folders a user can't open.
+Every share grants Administrators Full and Authenticated Users Change, except `Home$`, where `DL-FS01-Home-Manage` also has Full (D47). NTFS decides who can open what (D32). Access-based enumeration (ABE) hides folders a user can't open.
 
 ![Shares and ABE settings](screenshots/phase05-fs01-shares-check.png)
 
@@ -515,6 +515,8 @@ The main design choices, what else was considered and why each one won.
 | D43 | **Block RDP drive and clipboard redirection on workstations and removable storage for users, each with an exception group** (`GG-Exception-ITWorkstations` containing `CL02$`, `GG-Exception-USBAllowed`) | Block for everyone, with no exceptions | In cloud desktops the RDP session is how data leaves. CL02 is the IT workstation and needs to move files. The exception is *Deny Apply group policy* on the GPO's Delegation tab, with Read kept. A computer exception only works after the computer restarts. |
 | D44 | **Drive maps by Group Policy Preferences with item-level targeting**: `P:` Public for all, one `S:` item per department keyed on `GG-Dept-*` | Logon scripts; one letter per department | Preferences needs no script and updates the map automatically. A single `S:` letter keeps the experience the same for every department. |
 | D45 | **Security baseline on `ACME\Computers`**: NLA, 1-hour disconnected-session limit, LLMNR off, 15-minute idle lock, authorized-use banner, NTLMv2 only, firewall on for all profiles | A looser baseline | This closes the usual poisoning and relay routes (LLMNR, legacy NTLM) and removed the PingCastle finding S-OldNtlm. |
+| D46 | **Usernames: first initial + last name, letters a-z only, 18 characters, then the highest number in AD plus one** | First free number; random names | Reusing a gap could hand a new hire a former employee's name and leftover files. Eighteen characters leave room for a two-digit number inside the 20-character limit. Limit: a `-WhatIf` run can't see names it has not created. |
+| D47 | **`DL-FS01-Home-Manage` has Full on the `Home$` share** (NTFS stays at Modify) | Keep the share at Change for everyone | Changing permissions over SMB needs Full at the share level, so ADUC and the Joiner script could not set permissions on new home folders. Only the identity admins get it, and NTFS still controls access to the files. |
 
 ---
 
@@ -547,6 +549,7 @@ The main design choices, what else was considered and why each one won.
 | 2026-12-11 | LAPS event 10060: no password backed up | GPO backup directory was set to Azure AD, and the managed account was disabled | Set backup directory to Active Directory and enabled the account |
 | 2026-12-11 | Tier 2 got `Unauthorized` reading a workstation LAPS password | Encryption was on with no authorized decryptor, so only Domain Admins could decrypt | Per-tier decryptor GPOs and a password reset (D40) |
 | 2026-12-13 | CL02 still received the DataProtection GPO despite the exception | `GG-Exception-ITWorkstations` was empty, so CL02 was never exempt. The exception had also first been added to `AdminAccess`, and `GG-Exception-USBAllowed` had an extra Allow Write | Added `CL02$` to the group and restarted it; moved the exception to the right GPO; removed the stray Write permission. `gpresult` now shows the GPO filtered out for CL02 |
+| 2026-12-17 | ADUC could not create a home folder ("no create access") | `Home$` gave non-admins only Change at the share level, which cannot set permissions over SMB | `DL-FS01-Home-Manage` given Full on the share (D47); the folder was then created with the 2 GB quota applied |
 
 ### 8.2 Open items
 
@@ -579,3 +582,5 @@ The main design choices, what else was considered and why each one won.
 | 2026-12-13 | Phase 6 complete. Added: <br>• Group Policy baseline (4.10): LAPS with per-tier decryptors, tier sign-in restrictions, drive maps, data-leak controls with exception groups and the security baseline <br>• post-GPO PingCastle scan: 40 → 30, with the fixed and new findings <br>• decisions D39–D45 <br>• four Phase 6 findings in 8.1 <br>• updated open items, spend $33.06 and two conventions <br>• new file `gpo-baseline.md` |
 | 2026-12-14 | Repo audit fixes: corrected the firewall (4.3) and FS01 administrator (4.9) statements; setup script stops on errors and re-enables its block rules; delegation script now includes identity admin rights; wording pass; updated the Remote Desktop row (4.9), merged a duplicate finding in 8.1 and removed unfilled placeholders (including the empty budget table) |
 | 2026-12-17 | Engineering drive map verified. Phase 6 GPO testing closed and removed from open items. Not tested: HR and Sales drive maps (no test accounts), the CL01 clipboard and drive block, the USB `Deny_All` registry check and the USB exception group |
+
+| 2026-12-17 | Phase 7 started: username and CSV validation code, test data, `Home$` share change (D47) and decisions D46 and D47 |
