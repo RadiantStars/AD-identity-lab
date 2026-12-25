@@ -20,8 +20,6 @@ Last updated: 2026-12-17.
 | `ACME-U-Users-USBBlock` | `ACME\Users` | Deny removable storage (exception: `GG-Exception-USBAllowed`) |
 | `ACME-C-All-SecurityBaseline` | `ACME\Computers` | NLA, LLMNR off, NTLMv2 only, idle lock, banner, firewall on |
 
-Not yet created (later phases): `ACME-C-DC-Hardening` (Phase 10) and `ACME-C-All-AuditPolicy` (Phase 9).
-
 ## Details
 
 ### Default Domain Policy
