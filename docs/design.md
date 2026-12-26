@@ -5,7 +5,7 @@
 | **Author** | Kai Adams |
 | **Created** | 2026-12-03 |
 | **Last updated** | 2026-12-24 |
-| **Status** | Phases 0-6 complete. Phase 7 (onboarding and offboarding scripts) in progress: validation and dry run work, account creation is not written yet. Then Phase 8 (help desk tickets and articles) and Phase 9 (publish and teardown). |
+| **Status** | Phases 0-7 complete. Next: Phase 8 (help desk tickets and articles) and Phase 9 (publish and teardown). |
 
 ## 1. Purpose
 
@@ -544,7 +544,6 @@ The main design choices, what else was considered and why each one won.
 
 | Item | Due |
 |---|---|
-| Check that the laptop drive and clipboard are blocked on CL01 | Phase 7 |
 | Re-run `dcdiag /q` on both DCs and confirm the DFSREvent failure (setup events, 24-hour window) has cleared | Before teardown |
 
 ### 8.3 Known limitations
