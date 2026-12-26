@@ -85,10 +85,9 @@ function Import-AcmeNewHire {
                 Add-ADGroupMember -Identity $group -Members $user -Server $server -ErrorAction Stop
             }
 
-            # Home folder. The SID works even if FS01 has not heard of the new account yet
+            # Home folder, with access granted by SID
             New-Item -ItemType Directory -Path $homePath -ErrorAction Stop | Out-Null
-            $acl = icacls $homePath /grant "*$($user.SID.Value):(OI)(CI)M"
-            if ($LASTEXITCODE -ne 0) { throw "icacls failed: $acl" }
+            Grant-AcmeFolderAccess -Path $homePath -Sid $user.SID
             Set-ADUser -Identity $user -HomeDirectory $homePath -HomeDrive $config.HomeDrive -Server $server -ErrorAction Stop
 
             $created++
