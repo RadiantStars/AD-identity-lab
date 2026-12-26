@@ -4,12 +4,12 @@
 |---|---|
 | **Author** | Kai Adams |
 | **Created** | 2026-12-03 |
-| **Last updated** | 2026-12-17 |
-| **Status** | Phase 6 complete: Group Policy baseline and hardening (password policy, Windows LAPS, tiered sign-in restrictions, drive maps, data-leak controls, security baseline). PingCastle score improved from 40 to 30. |
+| **Last updated** | 2026-12-24 |
+| **Status** | Phases 0-7 complete. Next: Phase 8 (help desk tickets and articles) and Phase 9 (publish and teardown). |
 
 ## 1. Purpose
 
-This is the design reference for the Acme Corp Identity Lab, an enterprise Active Directory environment hosted on Vultr. The lab covers automated user lifecycle management, Group Policy hardening, SIEM monitoring and help desk operations. Here you'll find the network and instance layout, naming conventions, cost plan and the reason for each design decision. It is updated as the lab is built.
+This is the design reference for the Acme Corp Identity Lab, an enterprise Active Directory environment hosted on Vultr. The lab covers identity and access, Group Policy hardening, automated onboarding and offboarding, and help desk operations. Here you'll find the network and instance layout, naming conventions, cost plan and the reason for each design decision. It is updated as the lab is built.
 
 **Design principle:** No Windows server accepts connections from the internet. All administrative access goes through a single WireGuard VPN gateway.
 
@@ -17,19 +17,11 @@ This is the design reference for the Acme Corp Identity Lab, an enterprise Activ
 
 ## 2. Architecture
 
-### 2.1 Target architecture (all phases)
+![Network diagram](screenshots/phase05-network-diagram.png)
 
-![Architecture diagram](screenshots/phase00-architecture-diagram.png)
-
-Editable source: [`diagrams/phase00-architecture-diagram.drawio`](diagrams/phase00-architecture-diagram.drawio).
+Editable source: [`diagrams/phase05-network-diagram.drawio`](diagrams/phase05-network-diagram.drawio). Drawn at the end of Phase 5; no hosts have been added since.
 
 **Access path:** Admin laptop → WireGuard tunnel → GW01 → NAT onto the VPC → internal servers. GW01 masquerades tunnel traffic onto the VPC, so the Windows servers see it coming from GW01's VPC address and need no extra routes.
-
-### 2.2 Current state (end of Phase 5)
-
-![Network at the end of Phase 5](screenshots/phase05-network-diagram.png)
-
-Editable source: [`diagrams/phase05-network-diagram.drawio`](diagrams/phase05-network-diagram.drawio).
 
 **Changes since Phase 1:**
 - **DC01** is now a domain controller running DNS and DHCP (4.7).
@@ -37,7 +29,7 @@ Editable source: [`diagrams/phase05-network-diagram.drawio`](diagrams/phase05-ne
 - **FS01** was added at `10.10.10.20` with a Block Storage data volume (4.9).
 - **CL01 and CL02** take their addresses from the lab's DHCP scope (4.9).
 
-All new hosts are reached over the same VPN path as DC01. The end-of-Phase-1 diagram is kept for comparison: [`diagrams/phase01-network-diagram.drawio`](diagrams/phase01-network-diagram.drawio) ([PNG](screenshots/phase01-network-diagram.png)).
+All hosts are reached over the same VPN path.
 
 ---
 
@@ -45,13 +37,12 @@ All new hosts are reached over the same VPN path as DC01. The end-of-Phase-1 dia
 
 | Host | Role | Vultr image | Plan (vCPU / RAM) | VPC IP | Runs during | Status |
 |---|---|---|---|---|---|---|
-| GW01 | WireGuard VPN gateway | Ubuntu 24.04 LTS | 1 / 1 GB | 10.10.10.3 (Vultr-assigned) | Phases 1–13 | **Running** since 2026-12-03 |
-| DC01 | DC, Global Catalog, DNS, DHCP, all FSMO roles, NTP source | Windows Server 2025 Standard | 2 / 4 GB | 10.10.10.10 (static) | Phases 1–13 | **Running** since 2026-12-04; promoted to domain controller 2026-12-06 |
-| DC02 | DC, Global Catalog, DNS, DHCP failover | Windows Server 2025 Core | 1 / 2 GB | 10.10.10.11 (static) | Phases 3–13 | **Running** since 2026-12-06; promoted to domain controller 2026-12-07 |
-| FS01 | File server, FSRM, scheduled reports | Windows Server 2025 Standard | 1 / 2 GB + 40 GB Block Storage | 10.10.10.20 (static) | Phases 5–13 | **Running** since 2026-12-09; joined to the domain, in `Computers\Servers` |
-| CL01 | Standard user workstation | Windows Server 2025 Standard | 1 / 2 GB | DHCP (.100–.200) | Phases 5–13 | **Running** since 2026-12-10; joined to the domain, in `Computers\Workstations` |
-| CL02 | IT / help desk workstation + RSAT | Windows Server 2025 Standard | 1 / 2 GB | DHCP (.100–.200) | Phases 5–13 | **Running** since 2026-12-10; joined to the domain, in `Computers\Workstations` |
-| SIEM01 | Wazuh all-in-one SIEM | Ubuntu 24.04 LTS | 4 / 8 GB | Vultr-assigned | Phases 9–12 | Planned |
+| GW01 | WireGuard VPN gateway | Ubuntu 24.04 LTS | 1 / 1 GB | 10.10.10.3 (Vultr-assigned) | Phases 1–9 | **Running** since 2026-12-03 |
+| DC01 | DC, Global Catalog, DNS, DHCP, all FSMO roles, NTP source | Windows Server 2025 Standard | 2 / 4 GB | 10.10.10.10 (static) | Phases 1–9 | **Running** since 2026-12-04; promoted to domain controller 2026-12-06 |
+| DC02 | DC, Global Catalog, DNS, DHCP failover | Windows Server 2025 Core | 1 / 2 GB | 10.10.10.11 (static) | Phases 3–9 | **Running** since 2026-12-06; promoted to domain controller 2026-12-07 |
+| FS01 | File server, FSRM | Windows Server 2025 Standard | 1 / 2 GB + 40 GB Block Storage | 10.10.10.20 (static) | Phases 5–9 | **Running** since 2026-12-09; joined to the domain, in `Computers\Servers` |
+| CL01 | Standard user workstation | Windows Server 2025 Standard | 1 / 2 GB | DHCP (.100–.200) | Phases 5–9 | **Running** since 2026-12-10; joined to the domain, in `Computers\Workstations` |
+| CL02 | IT / help desk workstation + RSAT | Windows Server 2025 Standard | 1 / 2 GB | DHCP (.100–.200) | Phases 5–9 | **Running** since 2026-12-10; joined to the domain, in `Computers\Workstations` |
 
 All instances use Vultr **Cloud Compute, Shared CPU, Regular Performance** plans in the **Toronto** region, which offers Block Storage. Vultr Automatic Backups are **disabled** on all instances (see D19); recovery relies on manual snapshots at milestones. CL02 is included as the IT workstation (D13).
 
@@ -83,7 +74,6 @@ Public IPs are **not recorded in this repository**. They are kept in the private
 | FS01 | 10.10.10.20 | *(private)* | 2026-12-09 | |
 | CL01 | 10.10.10.150 (DHCP lease) | *(private)* | 2026-12-10 | |
 | CL02 | 10.10.10.100 (DHCP lease) | *(private)* | 2026-12-10 | |
-| SIEM01 | Vultr-assigned | *(private)* | | |
 
 ### 4.3 Firewall rules
 
@@ -283,7 +273,7 @@ The Departments root grants Read & Execute without inheritance, so users can ope
 | `ITLogs$` | `E:\Shares\ITLogs` | Off | Yes |
 | `Reports$` | `E:\Shares\Reports` | Off | Yes |
 
-Every share grants Administrators Full and Authenticated Users Change. NTFS decides who can open what (D32). Access-based enumeration (ABE) hides folders a user can't open.
+Every share grants Administrators Full and Authenticated Users Change, except `Home$`, where `DL-FS01-Home-Manage` also has Full (D47). NTFS decides who can open what (D32). Access-based enumeration (ABE) hides folders a user can't open.
 
 ![Shares and ABE settings](screenshots/phase05-fs01-shares-check.png)
 
@@ -337,7 +327,7 @@ PingCastle 4.1.2.0 was run on CL02 as the normal user `mpaul`, before any harden
 
 ![PingCastle baseline score](screenshots/phase05-pingcastle-baseline.png)
 
-The findings to remediate are listed in 8.2. Later scans are compared against this one: baseline → post-GPO (Phase 6) → seeded and final (Phase 10).
+The findings that remain are listed in 8.3. The scan after Phase 6 (4.10) is compared against this one.
 
 ### 4.10 Group Policy baseline (Phase 6)
 
@@ -384,7 +374,7 @@ PingCastle 4.1.2.0 again, on CL02 as `mpaul`, after the Phase 6 GPOs: **30 / 100
 | Trusts | 0 | 0 |
 | Anomalies | 40 | 20 |
 
-Fixed: A-LAPS-Not-Installed (15), A-MinPwdLen (10), S-OldNtlm (15), A-NoGPOLLMNR (0). New: A-LAPS-Joined-Computers (5). The remaining findings are in 8.2.
+Fixed: A-LAPS-Not-Installed (15), A-MinPwdLen (10), S-OldNtlm (15), A-NoGPOLLMNR (0). New: A-LAPS-Joined-Computers (5). The remaining findings are in 8.3.
 
 ![PingCastle after Phase 6](screenshots/phase06-pingcastle-post-gpo.png)
 
@@ -430,12 +420,10 @@ Vultr bills hourly up to a monthly cap. **Stopped instances are still billed.** 
 | FS01 | 1 vCPU / 2 GB | $10 | $16 | $26 |
 | CL01 | 1 vCPU / 2 GB | $10 | $16 | $26 |
 | CL02 | 1 vCPU / 2 GB | $10 | $16 | $26 |
-| SIEM01 *(Phases 9–12)* | 4 vCPU / 8 GB | $40 | n/a | $40 |
 | Block Storage + snapshots | small volumes, a few snapshots | | | ~$5–10 |
 | **Core lab** (GW01, DC01, DC02, FS01, CL01, CL02) | | | | **≈ $160 / month** |
-| **Everything running** (core + SIEM01) | | | | **≈ $200 / month** |
 
-These are estimates, checked against the Vultr deploy page before each deployment. The whole project is projected at about $250 on a 6-week schedule.
+These are estimates, checked against the Vultr deploy page before each deployment.
 
 **Actual deploy-page prices (Phase 1):**
 
@@ -449,11 +437,11 @@ These are estimates, checked against the Vultr deploy page before each deploymen
 
 Automatic Backups added about 20% to each instance's price. They were **disabled on 2026-12-04**, which saves $5/month on the current instances and about $20/month across the full lab (D19). Instances deployed later never had them on.
 
-**Actual spend to date:** $33.06 (2026-12-13, end of Phase 6). That is about $5.30 a day since 2026-12-10, with all six machines running. Machines that are not needed between phases (CL01, CL02) are the easiest saving.
+**Actual spend to date:** $58.77 (2026-12-17). That is about $6 a day since 2026-12-13, with all six machines running.
 
 ### 6.2 Cost controls
 
-1. Deploy instances only in the phase that needs them; SIEM01 is created in Phase 9.
+1. Deploy instances only in the phase that needs them.
 2. Destroy (not stop) instances that are no longer needed; snapshot first if they may be needed again.
 3. Check Vultr Billing weekly and log actual spend.
 4. Delete old snapshots and unattached Block Storage volumes.
@@ -487,8 +475,8 @@ The main design choices, what else was considered and why each one won.
 | D15 | Keep **ufw enabled** on GW01 and add explicit rules | Disable ufw and rely on `fw-gateway` | Same defense-in-depth reasoning as D14. Vultr's Ubuntu image ships with ufw on (SSH only), so the WireGuard, tunnel and forwarding rules are added explicitly. |
 | D16 | Keep the **self-chosen static IPs** (`.10`, `.11`, `.20`) | Switch to Vultr-assigned VPC IPs | Testing showed the VPC doesn't enforce assigned IPs, so the predictable scheme works. |
 | D17 | **Remove the SSH rule** from `fw-gateway` once the VPN works | Keep SSH open to the home IP | SSH is only reachable through the tunnel, so GW01 exposes nothing but UDP 51820. The Vultr web console is the fallback if the tunnel breaks. |
-| D18 | Keep a **separate "current state" network diagram** per milestone | Only the final target diagram | Each diagram shows what exists at that stage, including the paths verified as blocked, so progress is easy to follow. |
-| D19 | **Disable Vultr Automatic Backups**; use manual snapshots at milestones | Keep Automatic Backups on every instance | This is a short-lived test lab, not production. Backups added ~20% to each instance's cost. Manual snapshots at the end of Phases 2, 5 and 7 give enough recovery points, and AD-aware recovery is tested separately in Phase 11. In production, scheduled backups would stay on. |
+| D18 | Keep **one network diagram of what is actually running** | A diagram per milestone | It shows only what exists, including the paths verified as blocked, and there is one file to keep current. |
+| D19 | **Disable Vultr Automatic Backups**; use manual snapshots at milestones | Keep Automatic Backups on every instance | This is a short-lived test lab, not production. Backups added ~20% to each instance's cost. Manual snapshots at the end of Phases 2 and 5 give enough recovery points. In production, scheduled backups would stay on. |
 | D20 | **DNS answers and registers on the VPC only** on domain controllers | Leave the multi-homed defaults | Clients must only ever be given the DC's VPC address; the public one is firewalled (4.7, 4.8). |
 | D21 | **DHCP bound to the VPC adapter, with no router option** | Default bindings; hand out a gateway | DHCP must never serve Vultr's public network, and each server already has its default gateway on the public adapter. |
 | D22 | **Separate low-privilege account for DHCP dynamic DNS updates** | Let DHCP register records as the domain controller | On a DC, DHCP would otherwise create records with the DC's own highly privileged identity. |
@@ -515,6 +503,9 @@ The main design choices, what else was considered and why each one won.
 | D43 | **Block RDP drive and clipboard redirection on workstations and removable storage for users, each with an exception group** (`GG-Exception-ITWorkstations` containing `CL02$`, `GG-Exception-USBAllowed`) | Block for everyone, with no exceptions | In cloud desktops the RDP session is how data leaves. CL02 is the IT workstation and needs to move files. The exception is *Deny Apply group policy* on the GPO's Delegation tab, with Read kept. A computer exception only works after the computer restarts. |
 | D44 | **Drive maps by Group Policy Preferences with item-level targeting**: `P:` Public for all, one `S:` item per department keyed on `GG-Dept-*` | Logon scripts; one letter per department | Preferences needs no script and updates the map automatically. A single `S:` letter keeps the experience the same for every department. |
 | D45 | **Security baseline on `ACME\Computers`**: NLA, 1-hour disconnected-session limit, LLMNR off, 15-minute idle lock, authorized-use banner, NTLMv2 only, firewall on for all profiles | A looser baseline | This closes the usual poisoning and relay routes (LLMNR, legacy NTLM) and removed the PingCastle finding S-OldNtlm. |
+| D46 | **Usernames: first initial + last name, letters a-z only, 18 characters, then the highest number in AD plus one** | First free number; random names | Reusing a gap could hand a new hire a former employee's name and leftover files. Eighteen characters leave room for a two-digit number inside the 20-character limit. Limit: a `-WhatIf` run can't see names it has not created. |
+| D47 | **`DL-FS01-Home-Manage` has Full on the `Home$` share** (NTFS stays at Modify) | Keep the share at Change for everyone | Changing permissions over SMB needs Full at the share level, so ADUC and the Joiner script could not set permissions on new home folders. Only the identity admins get it, and NTFS still controls access to the files. |
+| D48 | **Focus the lab on tech support work**: Active Directory, Group Policy, onboarding and offboarding, tickets and help articles | A longer, broader build | The lab is meant to support applications for tech support roles, and it bills for every day it runs. A small finished project is worth more than a large unfinished one. |
 
 ---
 
@@ -522,7 +513,7 @@ The main design choices, what else was considered and why each one won.
 
 - Vultr account protected with two-factor authentication.
 - No secrets are committed to this repository: WireGuard private keys, SSH private keys, Windows Administrator/DSRM passwords and service secrets are stored in a password manager.
-- `.gitignore` excludes `*.key`, `wg*.conf`, `.env`, `*.tfstate*`, logs and handoff files. WireGuard configs are committed only as redacted `*.example` templates.
+- `.gitignore` excludes `*.key`, `wg*.conf`, `.env`, logs and handoff files. WireGuard configs are committed only as redacted `*.example` templates.
 - All sample data in `data/` is fictional.
 - Public IPs, account names and resource IDs are removed or blurred in documentation and screenshots before publication.
 
@@ -547,18 +538,26 @@ The main design choices, what else was considered and why each one won.
 | 2026-12-11 | LAPS event 10060: no password backed up | GPO backup directory was set to Azure AD, and the managed account was disabled | Set backup directory to Active Directory and enabled the account |
 | 2026-12-11 | Tier 2 got `Unauthorized` reading a workstation LAPS password | Encryption was on with no authorized decryptor, so only Domain Admins could decrypt | Per-tier decryptor GPOs and a password reset (D40) |
 | 2026-12-13 | CL02 still received the DataProtection GPO despite the exception | `GG-Exception-ITWorkstations` was empty, so CL02 was never exempt. The exception had also first been added to `AdminAccess`, and `GG-Exception-USBAllowed` had an extra Allow Write | Added `CL02$` to the group and restarted it; moved the exception to the right GPO; removed the stray Write permission. `gpresult` now shows the GPO filtered out for CL02 |
+| 2026-12-17 | ADUC could not create a home folder ("no create access") | `Home$` gave non-admins only Change at the share level, which cannot set permissions over SMB | `DL-FS01-Home-Manage` given Full on the share (D47); the folder was then created with the 2 GB quota applied |
 
 ### 8.2 Open items
 
 | Item | Due |
 |---|---|
-| Re-run `dcdiag /q` on both DCs and confirm the DFSREvent failure (setup events, 24-hour window) has cleared | After 2026-12-08 |
-| Remove the manual Phase 5 local group memberships on FS01, CL01 and CL02 and confirm the GPOs alone provide them | Phase 7 |
-| PingCastle: DC audit policy (A-AuditDC, 10 points) | Phase 9 |
-| PingCastle: new finding A-LAPS-Joined-Computers (5): the computer owners (the tier accounts that joined the machines) can read LAPS passwords. Review the ACLs on the computer objects | Phase 7 |
-| PingCastle baseline findings: admin account not marked sensitive (P-Delegated), Schema Admins not empty (P-SchemaAdmin), service account without AES (S-AesNotEnabled), hardened paths lowered (A-HardenedPaths) | Phase 10 |
-| Non-admin users can join up to 10 computers to the domain (`ms-DS-MachineAccountQuota`, S-ADRegistration) | Phase 10 |
-| Deny network logons across tiers (not done, to keep the lab workable) | Phase 10 |
+| Re-run `dcdiag /q` on both DCs and confirm the DFSREvent failure (setup events, 24-hour window) has cleared | Before teardown |
+
+### 8.3 Known limitations
+
+These are accepted for a short-lived lab.
+
+| Limitation | Detail |
+|---|---|
+| Remaining PingCastle findings | A-AuditDC, A-LAPS-Joined-Computers, P-Delegated, P-SchemaAdmin, S-AesNotEnabled, A-HardenedPaths |
+| Normal users can join up to 10 computers to the domain | `ms-DS-MachineAccountQuota` is at its default (S-ADRegistration) |
+| Network logons across tiers are not denied | Denying them breaks admin tools (D42) |
+| Manual local group memberships from Phase 5 remain on FS01, CL01 and CL02 | It was not confirmed that the GPOs alone provide the same access |
+| Some GPO settings were not tested | HR and Sales drive maps, the USB registry value and the USB exception group |
+
 ---
 
 ## 9. Change log
@@ -579,3 +578,5 @@ The main design choices, what else was considered and why each one won.
 | 2026-12-13 | Phase 6 complete. Added: <br>• Group Policy baseline (4.10): LAPS with per-tier decryptors, tier sign-in restrictions, drive maps, data-leak controls with exception groups and the security baseline <br>• post-GPO PingCastle scan: 40 → 30, with the fixed and new findings <br>• decisions D39–D45 <br>• four Phase 6 findings in 8.1 <br>• updated open items, spend $33.06 and two conventions <br>• new file `gpo-baseline.md` |
 | 2026-12-14 | Repo audit fixes: corrected the firewall (4.3) and FS01 administrator (4.9) statements; setup script stops on errors and re-enables its block rules; delegation script now includes identity admin rights; wording pass; updated the Remote Desktop row (4.9), merged a duplicate finding in 8.1 and removed unfilled placeholders (including the empty budget table) |
 | 2026-12-17 | Engineering drive map verified. Phase 6 GPO testing closed and removed from open items. Not tested: HR and Sales drive maps (no test accounts), the CL01 clipboard and drive block, the USB `Deny_All` registry check and the USB exception group |
+| 2026-12-17 | Phase 7 started: username and CSV validation code, test data, `Home$` share change (D47) and decisions D46 and D47 |
+| 2026-12-24 | Scope focused on tech support work (D48). Remaining phases are now 7 to 9; open items split into open and accepted (8.2, 8.3); one network diagram kept (D18); spend updated |

@@ -4,7 +4,7 @@
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
-                <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=20;" value="&lt;b&gt;Acme Identity Lab: network at the end of Phase 5&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot; color=&quot;#666666&quot;&gt;State as of 2026-12-10 · Domain corp.acme.internal (ACME) · GW01, DC01, DC02, FS01, CL01 and CL02 running · SIEM01 planned&lt;/font&gt;" vertex="1">
+                <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=20;" value="&lt;b&gt;Acme Identity Lab: network at the end of Phase 5&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot; color=&quot;#666666&quot;&gt;State as of 2026-12-10 · Domain corp.acme.internal (ACME) · GW01, DC01, DC02, FS01, CL01 and CL02 running&lt;/font&gt;" vertex="1">
                     <mxGeometry height="60" width="1000" x="40" y="10" as="geometry"/>
                 </mxCell>
                 <mxCell id="region" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#666666;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontStyle=1;fontSize=14;" value="Vultr region: Toronto (CA)" vertex="1">
@@ -51,12 +51,6 @@
                 </mxCell>
                 <mxCell id="clnote" parent="1" style="text;html=1;align=center;verticalAlign=top;fontSize=10;fontColor=#666666;fontStyle=2;" value="Workstations run Windows Server 2025 Standard&lt;br&gt;(Vultr offers no Windows 10/11 images)" vertex="1">
                     <mxGeometry height="40" width="300" x="1405" y="650" as="geometry"/>
-                </mxCell>
-                <mxCell id="future" parent="1" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;dashed=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontColor=#888888;fontStyle=1;fontSize=12;" value="Not deployed yet (planned)" vertex="1">
-                    <mxGeometry height="170" width="220" x="1500" y="760" as="geometry"/>
-                </mxCell>
-                <mxCell id="f_siem" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;strokeColor=#aaaaaa;fontColor=#888888;fillColor=#ffffff;fontSize=11;" value="SIEM01&lt;br&gt;Vultr-assigned&lt;br&gt;Wazuh (Ubuntu)&lt;br&gt;&lt;i&gt;Phases 9–12&lt;/i&gt;" vertex="1">
-                    <mxGeometry height="100" width="140" x="1540" y="800" as="geometry"/>
                 </mxCell>
                 <mxCell id="e_tunnel1" edge="1" parent="1" source="laptop" style="edgeStyle=none;html=1;strokeColor=#2e7d32;strokeWidth=3;endArrow=block;startArrow=block;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#2e7d32;" target="fwgw" value="WireGuard tunnel · UDP 51820 · encrypted&lt;br&gt;SSH to GW01 only through it: ssh root@10.99.0.1">
                     <mxGeometry relative="1" as="geometry"/>
@@ -109,7 +103,7 @@
                         </Array>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="legend" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=12;fillColor=#ffffff;strokeColor=#999999;rounded=1;spacing=10;" value="&lt;b&gt;Legend&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#2e7d32;font-weight:bold&quot;&gt;━━━&lt;/span&gt;  WireGuard tunnel (the only way in)&lt;br&gt;&lt;span style=&quot;color:#1565c0;font-weight:bold&quot;&gt;━━━&lt;/span&gt;  Admin traffic inside the VPC&lt;br&gt;&lt;span style=&quot;color:#7b1fa2;font-weight:bold&quot;&gt;━━━&lt;/span&gt;  Domain controller to domain controller&lt;br&gt;&lt;span style=&quot;color:#ef6c00;font-weight:bold&quot;&gt;- - -&lt;/span&gt;  DHCP leases&lt;br&gt;&lt;span style=&quot;color:#37474f;font-weight:bold&quot;&gt;━━━&lt;/span&gt;  File share access&lt;br&gt;&lt;span style=&quot;color:#888888;font-weight:bold&quot;&gt;- - -&lt;/span&gt;  Outbound internet only&lt;br&gt;&lt;span style=&quot;color:#c62828;font-weight:bold&quot;&gt;- - ✕&lt;/span&gt;  Inbound from internet, blocked&lt;br&gt;&lt;span style=&quot;color:#aaaaaa;font-weight:bold&quot;&gt;[ - - ]&lt;/span&gt;  Planned, not deployed yet" vertex="1">
+                <mxCell id="legend" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=12;fillColor=#ffffff;strokeColor=#999999;rounded=1;spacing=10;" value="&lt;b&gt;Legend&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#2e7d32;font-weight:bold&quot;&gt;━━━&lt;/span&gt;  WireGuard tunnel (the only way in)&lt;br&gt;&lt;span style=&quot;color:#1565c0;font-weight:bold&quot;&gt;━━━&lt;/span&gt;  Admin traffic inside the VPC&lt;br&gt;&lt;span style=&quot;color:#7b1fa2;font-weight:bold&quot;&gt;━━━&lt;/span&gt;  Domain controller to domain controller&lt;br&gt;&lt;span style=&quot;color:#ef6c00;font-weight:bold&quot;&gt;- - -&lt;/span&gt;  DHCP leases&lt;br&gt;&lt;span style=&quot;color:#37474f;font-weight:bold&quot;&gt;━━━&lt;/span&gt;  File share access&lt;br&gt;&lt;span style=&quot;color:#888888;font-weight:bold&quot;&gt;- - -&lt;/span&gt;  Outbound internet only&lt;br&gt;&lt;span style=&quot;color:#c62828;font-weight:bold&quot;&gt;- - ✕&lt;/span&gt;  Inbound from internet, blocked" vertex="1">
                     <mxGeometry height="200" width="300" x="40" y="640" as="geometry"/>
                 </mxCell>
                 <mxCell id="verified" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=11;fillColor=#fff8e1;strokeColor=#f9a825;rounded=1;spacing=10;" value="&lt;b&gt;Verified 2026-12-04 to 2026-12-09&lt;/b&gt; (external tests, VPN off):&lt;br&gt;DC01, DC02 public IPs: RDP, AD ports and ping fail ✔&lt;br&gt;FS01 public IP: RDP and ping fail ✔&lt;br&gt;GW01 public IP: SSH 22 fails ✔&lt;br&gt;&lt;i&gt;Defense in depth: cloud firewall + Windows Firewall&lt;/i&gt;" vertex="1">

@@ -5,8 +5,7 @@ logs/
 # Private notes
 *handoff*
 
-# Secrets: WireGuard keys/configs, env files, Terraform state
+# Secrets: WireGuard keys/configs, env files
 *.key
 wg*.conf
-*.tfstate*
 .env
