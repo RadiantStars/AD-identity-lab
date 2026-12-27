@@ -1,0 +1,20 @@
+name: Tests
+on: push
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run every test script in Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $failed = @()
+          foreach ($test in Get-ChildItem tests\Test-*.ps1) {
+              Write-Host "== $($test.Name)"
+              powershell -NoProfile -ExecutionPolicy Bypass -File $test.FullName
+              if ($LASTEXITCODE) { $failed += $test.Name }
+          }
+          if ($failed) { Write-Host "Failed: $($failed -join ', ')"; exit 1 }
+          exit 0
