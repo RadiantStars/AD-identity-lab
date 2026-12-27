@@ -539,6 +539,7 @@ The main design choices, what else was considered and why each one won.
 | 2026-12-11 | Tier 2 got `Unauthorized` reading a workstation LAPS password | Encryption was on with no authorized decryptor, so only Domain Admins could decrypt | Per-tier decryptor GPOs and a password reset (D40) |
 | 2026-12-13 | CL02 still received the DataProtection GPO despite the exception | `GG-Exception-ITWorkstations` was empty, so CL02 was never exempt. The exception had also first been added to `AdminAccess`, and `GG-Exception-USBAllowed` had an extra Allow Write | Added `CL02$` to the group and restarted it; moved the exception to the right GPO; removed the stray Write permission. `gpresult` now shows the GPO filtered out for CL02 |
 | 2026-12-17 | ADUC could not create a home folder ("no create access") | `Home$` gave non-admins only Change at the share level, which cannot set permissions over SMB | `DL-FS01-Home-Manage` given Full on the share (D47); the folder was then created with the 2 GB quota applied |
+| 2026-12-27 | `corp.acme.internal` and `gc._msdcs` resolved only to DC01 | Netlogon is stopped from registering these records (4.7), and DC02's were never added by hand | Added both A records for `10.10.10.11`; each name now returns both DCs |
 
 ### 8.2 Open items
 
