@@ -5,7 +5,7 @@
 | **Author** | Kai Adams |
 | **Created** | 2026-12-03 |
 | **Last updated** | 2026-12-29 |
-| **Status** | Build complete (Phases 0-8), with automated tests and a [demo video](https://youtu.be/oqMefs6GAgI) from Phase 9. Final spend: $126.64. |
+| **Status** | Complete (Phases 0-9). See the [demo video](https://youtu.be/oqMefs6GAgI). All Vultr resources are destroyed; final spend: $126.64. |
 
 ## 1. Purpose
 
@@ -37,12 +37,12 @@ All hosts are reached over the same VPN path.
 
 | Host | Role | Vultr image | Plan (vCPU / RAM) | VPC IP | Runs during | Status |
 |---|---|---|---|---|---|---|
-| GW01 | WireGuard VPN gateway | Ubuntu 24.04 LTS | 1 / 1 GB | 10.10.10.3 (Vultr-assigned) | Phases 1–9 | **Running** since 2026-12-03 |
-| DC01 | DC, Global Catalog, DNS, DHCP, all FSMO roles, NTP source | Windows Server 2025 Standard | 2 / 4 GB | 10.10.10.10 (static) | Phases 1–9 | **Running** since 2026-12-04; promoted to domain controller 2026-12-06 |
-| DC02 | DC, Global Catalog, DNS, DHCP failover | Windows Server 2025 Core | 1 / 2 GB | 10.10.10.11 (static) | Phases 3–9 | **Running** since 2026-12-06; promoted to domain controller 2026-12-07 |
-| FS01 | File server, FSRM | Windows Server 2025 Standard | 1 / 2 GB + 40 GB Block Storage | 10.10.10.20 (static) | Phases 5–9 | **Running** since 2026-12-09; joined to the domain, in `Computers\Servers` |
-| CL01 | Standard user workstation | Windows Server 2025 Standard | 1 / 2 GB | DHCP (.100–.200) | Phases 5–9 | **Running** since 2026-12-10; joined to the domain, in `Computers\Workstations` |
-| CL02 | IT / help desk workstation + RSAT | Windows Server 2025 Standard | 1 / 2 GB | DHCP (.100–.200) | Phases 5–9 | **Running** since 2026-12-10; joined to the domain, in `Computers\Workstations` |
+| GW01 | WireGuard VPN gateway | Ubuntu 24.04 LTS | 1 / 1 GB | 10.10.10.3 (Vultr-assigned) | Phases 1–9 | Destroyed; ran from 2026-12-03 |
+| DC01 | DC, Global Catalog, DNS, DHCP, all FSMO roles, NTP source | Windows Server 2025 Standard | 2 / 4 GB | 10.10.10.10 (static) | Phases 1–9 | Destroyed; ran from 2026-12-04; promoted to domain controller 2026-12-06 |
+| DC02 | DC, Global Catalog, DNS, DHCP failover | Windows Server 2025 Core | 1 / 2 GB | 10.10.10.11 (static) | Phases 3–9 | Destroyed; ran from 2026-12-06; promoted to domain controller 2026-12-07 |
+| FS01 | File server, FSRM | Windows Server 2025 Standard | 1 / 2 GB + 40 GB Block Storage | 10.10.10.20 (static) | Phases 5–9 | Destroyed; ran from 2026-12-09; joined to the domain, in `Computers\Servers` |
+| CL01 | Standard user workstation | Windows Server 2025 Standard | 1 / 2 GB | DHCP (.100–.200) | Phases 5–9 | Destroyed; ran from 2026-12-10; joined to the domain, in `Computers\Workstations` |
+| CL02 | IT / help desk workstation + RSAT | Windows Server 2025 Standard | 1 / 2 GB | DHCP (.100–.200) | Phases 5–9 | Destroyed; ran from 2026-12-10; joined to the domain, in `Computers\Workstations` |
 
 All instances use Vultr **Cloud Compute, Shared CPU, Regular Performance** plans in the **Toronto** region, which offers Block Storage. Vultr Automatic Backups are **disabled** on all instances (see D19); recovery relies on manual snapshots at milestones. CL02 is included as the IT workstation (D13).
 
@@ -527,7 +527,7 @@ The main design choices, what else was considered and why each one won.
 | 2026-12-06 | `Resolve-DnsName` for DC01, run on DC01, listed its public IP | Appears to be the server answering locally about its own name (`Section: Question`) | No change needed: the DNS zone and a query to `10.10.10.10` returned only the VPC address |
 | 2026-12-06 | Unbinding DHCP from the public adapter failed (Win32 error 87) | Likely because the adapter is DHCP-addressed, so there was no binding to remove | No change needed: `Get-DhcpServerv4Binding` listed only `VPC` |
 | 2026-12-06 | DHCP warned that no DNS update credentials were configured (event 1056) | Default configuration on a domain controller | Added `svc-dhcpdns` as the update credential (D22) |
-| 2026-12-06 | `dcdiag` reported DHCP errors and failed the DFSREvent and SystemLog tests | Events logged during setup | DHCP authorization, its groups, SYSVOL/NETLOGON shares and later success events checked. Re-run shows only DFSREvent, which counts the last 24 hours of events (8.2) |
+| 2026-12-06 | `dcdiag` reported DHCP errors and failed the DFSREvent and SystemLog tests | Events logged during setup | DHCP authorization, its groups, SYSVOL/NETLOGON shares and later success events checked. Re-run shows only DFSREvent, which counts the last 24 hours of events (8.3) |
 | 2026-12-06 | DC01 Kerberos, LDAP, LDAPS and Global Catalog ports reachable from the internet after promotion | Promotion added allow rules for any source | Block rules on the `Public` adapter (D25), added to `Initialize-AcmeServer.ps1`; external retest passes (4.4) |
 | 2026-12-06 | DC02 answered ping on its public IP | A second firewall rule allowed ping from any source | Rule limited, then `Public` adapter block rules applied (D25); retest passes (4.4) |
 | 2026-12-07 | DC02's public IP registered in DNS | Multi-homed DC fix not fully applied to DC02 | Fix applied (4.7); both DNS servers return only the VPC address |
@@ -543,9 +543,7 @@ The main design choices, what else was considered and why each one won.
 
 ### 8.2 Open items
 
-| Item | Due |
-|---|---|
-| Re-run `dcdiag /q` on both DCs and confirm the DFSREvent failure (setup events, 24-hour window) has cleared | Before teardown |
+None. The lab is torn down.
 
 ### 8.3 Known limitations
 
@@ -553,6 +551,7 @@ These are accepted for a short-lived lab.
 
 | Limitation | Detail |
 |---|---|
+| No final `dcdiag` before teardown | The last recorded runs (2026-12-06 and 2026-12-07) showed only the DFSREvent failure, from setup events. It was not confirmed to have cleared |
 | Remaining PingCastle findings | A-AuditDC, A-LAPS-Joined-Computers, P-Delegated, P-SchemaAdmin, S-AesNotEnabled, A-HardenedPaths |
 | Normal users can join up to 10 computers to the domain | `ms-DS-MachineAccountQuota` is at its default (S-ADRegistration) |
 | Network logons across tiers are not denied | Denying them breaks admin tools (D42) |
@@ -583,3 +582,4 @@ These are accepted for a short-lived lab.
 | 2026-12-24 | Scope focused on tech support work (D48). Remaining phases are now 7 to 9; open items split into open and accepted (8.2, 8.3); one network diagram kept (D18); spend updated |
 | 2026-12-27 | Phase 8 complete: six simulated tickets, help articles KB-001 to KB-003, and the DC02 DNS finding (8.1). Phase 9 started: tests fail with a nonzero exit and run in GitHub Actions on every push |
 | 2026-12-29 | README and demo video added; status and final spend ($126.64) updated |
+| 2026-12-29 | All Vultr resources destroyed. The final `dcdiag` was not run, so it moved from open items to known limitations (8.2, 8.3) |
