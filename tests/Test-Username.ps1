@@ -1,4 +1,5 @@
-﻿# Dot-source the function so the tests can call it
+﻿$ErrorActionPreference = 'Stop'
+# Dot-source the function so the tests can call it
 . "$PSScriptRoot/../scripts/AcmeIdentity/Private/New-AcmeUsername.ps1"
 
 # Fake AD lookup: this laptop has no AD module. The function sees these accounts as existing.
@@ -17,4 +18,5 @@ Check (New-AcmeUsername Liam "O'Brien")  'lobrien'
 Check (New-AcmeUsername John Smith)      'jsmith4'          # highest existing is 3, and jsmithson is ignored
 Check ((New-AcmeUsername Alexandra Featherstonehaugh-Worthington).Length) 18
 
-if ($failed -eq 0) { Write-Host 'All tests passed' -ForegroundColor Green }
+if ($failed) { exit 1 }
+Write-Host 'All tests passed' -ForegroundColor Green

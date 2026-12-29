@@ -4,8 +4,8 @@
 |---|---|
 | **Author** | Kai Adams |
 | **Created** | 2026-12-03 |
-| **Last updated** | 2026-12-24 |
-| **Status** | Phases 0-7 complete. Next: Phase 8 (help desk tickets and articles) and Phase 9 (publish and teardown). |
+| **Last updated** | 2026-12-29 |
+| **Status** | Build complete (Phases 0-8), with automated tests and a [demo video](https://youtu.be/oqMefs6GAgI) from Phase 9. Final spend: $126.64. |
 
 ## 1. Purpose
 
@@ -437,7 +437,7 @@ These are estimates, checked against the Vultr deploy page before each deploymen
 
 Automatic Backups added about 20% to each instance's price. They were **disabled on 2026-12-04**, which saves $5/month on the current instances and about $20/month across the full lab (D19). Instances deployed later never had them on.
 
-**Actual spend to date:** $58.77 (2026-12-17). That is about $6 a day since 2026-12-13, with all six machines running.
+**Final spend:** $126.64 (2026-12-29). With all six machines running, the lab cost about $6 a day.
 
 ### 6.2 Cost controls
 
@@ -581,3 +581,5 @@ These are accepted for a short-lived lab.
 | 2026-12-17 | Engineering drive map verified. Phase 6 GPO testing closed and removed from open items. Not tested: HR and Sales drive maps (no test accounts), the CL01 clipboard and drive block, the USB `Deny_All` registry check and the USB exception group |
 | 2026-12-17 | Phase 7 started: username and CSV validation code, test data, `Home$` share change (D47) and decisions D46 and D47 |
 | 2026-12-24 | Scope focused on tech support work (D48). Remaining phases are now 7 to 9; open items split into open and accepted (8.2, 8.3); one network diagram kept (D18); spend updated |
+| 2026-12-27 | Phase 8 complete: six simulated tickets, help articles KB-001 to KB-003, and the DC02 DNS finding (8.1). Phase 9 started: tests fail with a nonzero exit and run in GitHub Actions on every push |
+| 2026-12-29 | README and demo video added; status and final spend ($126.64) updated |
